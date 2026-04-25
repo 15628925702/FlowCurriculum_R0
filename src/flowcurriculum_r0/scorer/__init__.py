@@ -9,6 +9,7 @@ from flowcurriculum_r0.scorer.service import (
     ScorerService,
     make_scorer_service,
 )
+from flowcurriculum_r0.scorer.split import split_features_and_labels_by_round
 from flowcurriculum_r0.scorer.vectorizer import FeatureVectorizer
 
 __all__ = [
@@ -23,4 +24,5 @@ __all__ = [
     "make_scorer_service",
     "score_blueprint",
     "spearman_correlation",
+    "split_features_and_labels_by_round",
 ]

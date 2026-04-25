@@ -87,6 +87,8 @@ bucket_gain - 0.5 * invalid_delta + 0.25 * semantic_fix_delta
 
 - `mse`
 - `rank_correlation`
+- `bucket_gain_correlation`
+- round-based train/eval split
 
 ## 当前限制
 
@@ -94,9 +96,9 @@ bucket_gain - 0.5 * invalid_delta + 0.25 * semantic_fix_delta
 - `semantic_judge_score` 是启发式代理
 - `pass_k` 当前只来自单次 synthetic execution
 - learned scorer 当前只是轻量基线，不是最终模型
+- smoke 数据量很小，eval 指标只能验证接口，不代表真实泛化
 
 ## 下一步
 
-- 增加 bucket gain correlation
-- 增加训练/验证划分
 - 后续可在同一 `ScorerService` 接口下替换为 MLP 或 PyTorch 模型
+- flow 阶段记录 scorer 类型和 checkpoint

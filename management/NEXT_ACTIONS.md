@@ -4,16 +4,16 @@
 
 ### A 级
 
-- 增加 scorer train/eval split
-- 增加 bucket gain correlation
-- 在 flow summary 中记录 scorer 类型和 checkpoint
 - 定义 `LatentPairRecord`
+- 实现 source/frontier pairing scaffold
+- 增加 flow pair 导出脚本
+- 补 `specs/modules/flow.md`
 
 ### B 级
 
-- 实现 source/frontier pairing 数据导出
 - 增加 flow pair 测试
-- 补 `specs/modules/flow.md`
+- 在 flow summary 中记录 scorer 类型和 checkpoint
+- 增加 flow pairing 可视化数据输出
 
 ### C 级
 
@@ -35,7 +35,7 @@
 
 只要下面 4 条完成，就算本周推进合格：
 
-1. scorer eval 不只在训练集上报告
-2. bucket gain correlation 可输出
-3. flow pair schema 落地
-4. flow pairing scaffold 可运行
+1. flow pair schema 落地
+2. source/frontier pairing scaffold 可运行
+3. flow pair 导出脚本可运行
+4. flow 模块规格写入文档

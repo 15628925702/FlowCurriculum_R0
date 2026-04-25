@@ -47,11 +47,11 @@
 - scorer 数据导出脚本
 - learned scorer train/eval smoke
 - scorer checkpoint 和 service 切换
+- scorer train/eval split
+- bucket gain correlation
 
 待完成：
 
-- train/eval split
-- bucket gain correlation
 - flow pair 数据准备
 
 ## M3：Phase 2 完成

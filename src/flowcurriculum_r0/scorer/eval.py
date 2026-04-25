@@ -12,19 +12,28 @@ def evaluate_predictions(
 ) -> dict[str, float]:
     label_by_task = {label.task_id: label for label in labels}
     pairs = [
-        (prediction, label_by_task[feature.task_id].delayed_gain)
+        (feature, prediction, label_by_task[feature.task_id])
         for feature, prediction in zip(features, predictions, strict=True)
         if feature.task_id in label_by_task
     ]
     if not pairs:
-        return {"count": 0.0, "mse": 0.0, "rank_correlation": 0.0}
-    errors = [(prediction - target) ** 2 for prediction, target in pairs]
+        return {
+            "count": 0.0,
+            "mse": 0.0,
+            "rank_correlation": 0.0,
+            "bucket_gain_correlation": 0.0,
+        }
+    errors = [(prediction - label.delayed_gain) ** 2 for _, prediction, label in pairs]
     return {
         "count": float(len(pairs)),
         "mse": sum(errors) / len(errors),
         "rank_correlation": spearman_correlation(
-            [prediction for prediction, _ in pairs],
-            [target for _, target in pairs],
+            [prediction for _, prediction, _ in pairs],
+            [label.delayed_gain for _, _, label in pairs],
+        ),
+        "bucket_gain_correlation": spearman_correlation(
+            [prediction for _, prediction, _ in pairs],
+            [label.bucket_gain for _, _, label in pairs],
         ),
     }
 

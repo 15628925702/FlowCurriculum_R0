@@ -8,7 +8,7 @@
 
 ## 当前阶段
 
-阶段：`Phase 1 learned scorer smoke 完成`
+阶段：`Phase 1 learned scorer 评估口径完成`
 
 ## 已完成
 
@@ -50,18 +50,22 @@
 - 增加 `configs/scorer_smoke.json` 和 `configs/smoke_learned.json`
 - 增加 EXP-0003 实验报告
 - 测试扩展到 13 个
+- scorer 训练增加 round-based train/eval split
+- scorer 评估增加 `bucket_gain_correlation`
+- `eval_scorer.py` 同时输出 all/train/eval 指标
+- 测试扩展到 14 个
 
 ## 正在进行
 
-- Phase 1 learned scorer 已有 smoke 级闭环，下一步是提升评估可信度并为 flow 阶段准备接口
+- Phase 1 scorer 侧已可交接，下一步开始 flow pair scaffold
 
 ## 下一步
 
-1. 增加 train/eval split，避免只在训练样本上报指标
-2. 增加 bucket gain correlation
-3. 在 flow curriculum summary 中记录 scorer 类型和 checkpoint
-4. 准备 Phase 3 的 LatentPairRecord / source-frontier pairing 数据
-5. 开始实现真正的 flow training scaffold
+1. 定义 `LatentPairRecord`
+2. 实现 source/frontier pairing scaffold
+3. 增加 flow pair 导出脚本
+4. 补 `specs/modules/flow.md`
+5. 在 flow curriculum summary 中记录 scorer 类型和 checkpoint
 
 ## 当前判断
 
@@ -69,22 +73,21 @@
 
 - 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
-- learned scorer 的基础闭环已经跑通，下一步重点转向更可信评估和 flow 训练数据准备
+- learned scorer 的基础闭环和评估口径已经跑通，下一步重点转向 flow 训练数据准备
 
 ## 验证结果
 
-- `pytest -q`：13 passed
+- `pytest -q`：14 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
 - `PYTHONPATH=src python scripts/train_scorer.py --config configs/scorer_smoke.json`：可输出 checkpoint
-- `PYTHONPATH=src python scripts/eval_scorer.py --config configs/scorer_smoke.json`：MSE 约 0.00737，rank correlation 约 0.92
+- `PYTHONPATH=src python scripts/eval_scorer.py --config configs/scorer_smoke.json`：eval MSE 约 0.0767，eval rank correlation 约 0.281
 
 ## 进入下一阶段的条件
 
 满足以下条件后，进入 Phase 3 flow：
 
 - flow 可以读取 learned scorer 分数作为 pool 构造依据
-- train/eval split 完成
 - flow pair 数据结构落地
 - source/frontier pairing 有测试
