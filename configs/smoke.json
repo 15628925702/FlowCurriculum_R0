@@ -9,5 +9,7 @@
   "frontier_quantile": 0.3,
   "frontier_threshold": 0.4,
   "buffer_dir": "data/buffers/smoke",
+  "scorer_type": "heuristic",
+  "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
   "reset_buffer": true
 }

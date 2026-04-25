@@ -6,7 +6,7 @@
 
 ## 目标
 
-为任务估计“当前是否值得训练”的学习价值。第一版先实现数据准备和启发式 scorer，后续替换为 learned scorer。
+为任务估计“当前是否值得训练”的学习价值。当前已经支持启发式 scorer 和标准库实现的 learned linear scorer。
 
 ## 当前实现
 
@@ -15,11 +15,17 @@
 - `src/flowcurriculum_r0/scorer/heuristic.py`
 - `src/flowcurriculum_r0/scorer/feature_builder.py`
 - `src/flowcurriculum_r0/scorer/label_builder.py`
+- `src/flowcurriculum_r0/scorer/vectorizer.py`
+- `src/flowcurriculum_r0/scorer/linear_model.py`
+- `src/flowcurriculum_r0/scorer/eval.py`
+- `src/flowcurriculum_r0/scorer/service.py`
 - `src/flowcurriculum_r0/schemas/scorer.py`
 
 脚本：
 
 - `scripts/export_scorer_data.py`
+- `scripts/train_scorer.py`
+- `scripts/eval_scorer.py`
 
 ## 输入
 
@@ -37,6 +43,7 @@
 | `DifficultyFeatureRecord` | dataclass | scorer 输入特征 |
 | `DifficultyLabelRecord` | dataclass | scorer 训练标签 |
 | `score` | float | 启发式学习价值分数 |
+| checkpoint | JSON | learned linear scorer 权重和 vectorizer |
 
 ## 当前特征
 
@@ -67,14 +74,29 @@
 bucket_gain - 0.5 * invalid_delta + 0.25 * semantic_fix_delta
 ```
 
+## 当前模型
+
+第一版 learned scorer 是线性回归模型：
+
+- 输入：标准化数值特征 + domain one-hot + error type one-hot
+- 目标：`delayed_gain`
+- checkpoint：JSON 文件
+- 默认位置：`artifacts/scorer/smoke_linear_scorer.json`
+
+## 当前评估
+
+- `mse`
+- `rank_correlation`
+
 ## 当前限制
 
 - `prediction_entropy` 仍是基于 bucket accuracy 的代理，不是真实多采样熵
 - `semantic_judge_score` 是启发式代理
 - `pass_k` 当前只来自单次 synthetic execution
+- learned scorer 当前只是轻量基线，不是最终模型
 
 ## 下一步
 
-- 增加 learned scorer 模型接口
-- 增加 scorer eval：rank correlation、bucket gain correlation
-- 将 feature/label 数据用于训练 MLP scorer
+- 增加 bucket gain correlation
+- 增加训练/验证划分
+- 后续可在同一 `ScorerService` 接口下替换为 MLP 或 PyTorch 模型

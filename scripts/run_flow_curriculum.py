@@ -11,7 +11,7 @@ from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.common.config import load_config, project_root
 from flowcurriculum_r0.flow import build_frontier_pool, build_source_pool, sample_frontier_blueprints
 from flowcurriculum_r0.metrics import coverage_entropy, frontier_alignment
-from flowcurriculum_r0.scorer import score_blueprint
+from flowcurriculum_r0.scorer import make_scorer_service
 from flowcurriculum_r0.trainer import build_solver_state_summary
 from flowcurriculum_r0.verbalizer import blueprint_to_summary_prompt
 
@@ -23,6 +23,7 @@ def main() -> None:
 
     root = project_root()
     config = load_config(root / args.config)
+    scorer = make_scorer_service(config, root)
     round_id = int(config["round_id"])
     buffer = TaskBuffer(root / config["buffer_dir"])
     if bool(config.get("reset_buffer", False)):
@@ -45,7 +46,7 @@ def main() -> None:
 
     state = build_solver_state_summary(round_id + rounds - 1, all_tasks, all_executions)
     blueprints = all_blueprints
-    scored = [(blueprint, score_blueprint(blueprint, state)) for blueprint in blueprints]
+    scored = scorer.score_many(blueprints, state)
 
     source_pool = build_source_pool(scored, float(config["source_quantile"]))
     frontier_pool = build_frontier_pool(scored, float(config["frontier_quantile"]))
@@ -58,7 +59,7 @@ def main() -> None:
     encoder = BlueprintEncoder(latent_dim=int(config["latent_dim"]))
     latents = encoder.encode_many(samples)
 
-    sample_scores = [score_blueprint(sample, state) for sample in samples]
+    sample_scores = [scorer.score(sample, state) for sample in samples]
     result = {
         "round_id": round_id,
         "rounds": rounds,

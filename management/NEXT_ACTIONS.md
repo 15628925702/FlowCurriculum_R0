@@ -4,16 +4,16 @@
 
 ### A 级
 
-- 实现 learned scorer MLP
-- 实现 scorer train/eval 脚本
-- 增加 scorer checkpoint 输出
-- 增加 scorer 统一接口
+- 增加 scorer train/eval split
+- 增加 bucket gain correlation
+- 在 flow summary 中记录 scorer 类型和 checkpoint
+- 定义 `LatentPairRecord`
 
 ### B 级
 
-- 增加 scorer eval 指标：rank correlation / bucket gain correlation
-- 支持 learned scorer 读取 `runs/smoke/difficulty_features.jsonl` 和 labels
-- 增加 scorer 配置文件
+- 实现 source/frontier pairing 数据导出
+- 增加 flow pair 测试
+- 补 `specs/modules/flow.md`
 
 ### C 级
 
@@ -35,7 +35,7 @@
 
 只要下面 4 条完成，就算本周推进合格：
 
-1. learned scorer 可训练
-2. scorer eval 可运行
-3. learned scorer checkpoint 可保存
-4. heuristic/learned scorer 可通过配置切换
+1. scorer eval 不只在训练集上报告
+2. bucket gain correlation 可输出
+3. flow pair schema 落地
+4. flow pairing scaffold 可运行

@@ -10,3 +10,4 @@
 - 2026-04-26：初始化 git 仓库并完成第一版可运行代码骨架
 - 2026-04-26：Phase 1 baseline/buffer/schema 增量
 - 2026-04-26：Phase 1 scorer feature/label 数据管线
+- 2026-04-26：Phase 1 learned scorer smoke

@@ -8,7 +8,7 @@
 
 ## 当前阶段
 
-阶段：`Phase 1 scorer 数据准备进行中`
+阶段：`Phase 1 learned scorer smoke 完成`
 
 ## 已完成
 
@@ -41,18 +41,27 @@
 - buffer 支持覆盖写入 difficulty feature/label，避免重复导出污染数据
 - 增加 scorer 模块规格和 EXP-0002 实验报告
 - 测试扩展到 10 个
+- 实现 `LinearDifficultyScorer`
+- 实现 feature vectorizer、标准化、JSON checkpoint
+- 实现 scorer eval：MSE 和 rank correlation
+- 增加 `scripts/train_scorer.py` 和 `scripts/eval_scorer.py`
+- 增加 `ScorerService`，支持 heuristic/learned scorer 切换
+- `run_flow_curriculum.py` 可通过配置加载 learned scorer
+- 增加 `configs/scorer_smoke.json` 和 `configs/smoke_learned.json`
+- 增加 EXP-0003 实验报告
+- 测试扩展到 13 个
 
 ## 正在进行
 
-- Phase 1 scorer 数据准备已具备可运行骨架，下一步是 learned scorer 模型与评估接口
+- Phase 1 learned scorer 已有 smoke 级闭环，下一步是提升评估可信度并为 flow 阶段准备接口
 
 ## 下一步
 
-1. 实现 learned scorer 的 MLP 模型接口
-2. 实现 scorer train/eval 脚本
-3. 增加 rank correlation / bucket gain correlation 评估
-4. 将 heuristic scorer 和 learned scorer 统一成可替换接口
-5. 增加 scorer checkpoint 输出目录
+1. 增加 train/eval split，避免只在训练样本上报指标
+2. 增加 bucket gain correlation
+3. 在 flow curriculum summary 中记录 scorer 类型和 checkpoint
+4. 准备 Phase 3 的 LatentPairRecord / source-frontier pairing 数据
+5. 开始实现真正的 flow training scaffold
 
 ## 当前判断
 
@@ -60,20 +69,22 @@
 
 - 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
-- 下一步重点是把 feature/label 数据实际用于 learned scorer 训练
+- learned scorer 的基础闭环已经跑通，下一步重点转向更可信评估和 flow 训练数据准备
 
 ## 验证结果
 
-- `pytest -q`：10 passed
+- `pytest -q`：13 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
+- `PYTHONPATH=src python scripts/train_scorer.py --config configs/scorer_smoke.json`：可输出 checkpoint
+- `PYTHONPATH=src python scripts/eval_scorer.py --config configs/scorer_smoke.json`：MSE 约 0.00737，rank correlation 约 0.92
 
 ## 进入下一阶段的条件
 
 满足以下条件后，进入 Phase 3 flow：
 
-- learned scorer 可训练
-- scorer eval 指标可输出
-- learned scorer 在 smoke 数据上能完成 train/eval 闭环
 - flow 可以读取 learned scorer 分数作为 pool 构造依据
+- train/eval split 完成
+- flow pair 数据结构落地
+- source/frontier pairing 有测试

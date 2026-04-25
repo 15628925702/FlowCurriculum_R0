@@ -1,5 +1,26 @@
+from flowcurriculum_r0.scorer.eval import evaluate_predictions, spearman_correlation
 from flowcurriculum_r0.scorer.feature_builder import build_difficulty_features
 from flowcurriculum_r0.scorer.heuristic import score_blueprint
 from flowcurriculum_r0.scorer.label_builder import build_delayed_gain_labels
+from flowcurriculum_r0.scorer.linear_model import LinearDifficultyScorer
+from flowcurriculum_r0.scorer.service import (
+    HeuristicScorerService,
+    LearnedScorerService,
+    ScorerService,
+    make_scorer_service,
+)
+from flowcurriculum_r0.scorer.vectorizer import FeatureVectorizer
 
-__all__ = ["build_delayed_gain_labels", "build_difficulty_features", "score_blueprint"]
+__all__ = [
+    "FeatureVectorizer",
+    "HeuristicScorerService",
+    "LearnedScorerService",
+    "LinearDifficultyScorer",
+    "ScorerService",
+    "build_delayed_gain_labels",
+    "build_difficulty_features",
+    "evaluate_predictions",
+    "make_scorer_service",
+    "score_blueprint",
+    "spearman_correlation",
+]

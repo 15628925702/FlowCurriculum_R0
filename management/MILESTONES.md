@@ -45,10 +45,14 @@
 - scorer feature/label schema
 - scorer feature/label builder
 - scorer 数据导出脚本
+- learned scorer train/eval smoke
+- scorer checkpoint 和 service 切换
 
 待完成：
 
-- learned scorer train/eval
+- train/eval split
+- bucket gain correlation
+- flow pair 数据准备
 
 ## M3：Phase 2 完成
 
