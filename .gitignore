@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Project runtime data
+runs/
+artifacts/
+data/raw/*
+data/processed/*
+data/buffers/*
+data/cache/*
+
+# Keep data directories visible
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/buffers/.gitkeep
+!data/cache/.gitkeep
+
+# Local files
+.env
+.DS_Store
