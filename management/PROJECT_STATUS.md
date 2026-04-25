@@ -8,7 +8,7 @@
 
 ## 当前阶段
 
-阶段：`Phase 3 flow pair scaffold 完成`
+阶段：`Phase 3 flow trainer scaffold 完成`
 
 ## 已完成
 
@@ -61,18 +61,26 @@
 - 增加 `configs/flow_pair_smoke.json`
 - 增加 flow 模块规格和 EXP-0004 实验报告
 - 测试扩展到 16 个
+- 增加 `FlowTrainingRecord`
+- 从 latent pairs 构造 flow training records
+- 实现 `LinearVelocityField`
+- 增加 `scripts/export_flow_training_data.py`
+- 增加 `scripts/train_flow.py`
+- 增加 `configs/flow_train_smoke.json`
+- 增加 EXP-0005 实验报告
+- 测试扩展到 18 个
 
 ## 正在进行
 
-- flow pair 数据准备已可交接，下一步进入 flow training record / flow trainer scaffold
+- flow trainer scaffold 已可交接，下一步是 flow eval split 与 trajectory diagnostics
 
 ## 下一步
 
-1. 定义 `FlowTrainingRecord`
-2. 从 latent pairs 构造 `(z_u, u, target_velocity)`
-3. 实现 conditional flow MLP scaffold 或标准库线性速度场 baseline
-4. 增加 flow training smoke 脚本
-5. 增加 flow loss / trajectory 指标
+1. 增加 flow train/eval split
+2. 增加 velocity norm / smoothness 指标
+3. 增加 trajectory sampling scaffold
+4. 让 flow sampler 使用 trained velocity checkpoint 做一步或多步积分
+5. 再考虑 PyTorch MLP velocity field
 
 ## 当前判断
 
@@ -80,23 +88,25 @@
 
 - 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
-- flow pair 已经能从 learned scorer 和 blueprint latent 中导出，下一步重点是构造 flow training samples 和训练器
+- flow trainer 已能从 latent pairs 训练线性速度场，下一步重点是让它能产生可诊断 trajectory
 
 ## 验证结果
 
-- `pytest -q`：16 passed
+- `pytest -q`：18 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
 - `PYTHONPATH=src python scripts/train_scorer.py --config configs/scorer_smoke.json`：可输出 checkpoint
 - `PYTHONPATH=src python scripts/eval_scorer.py --config configs/scorer_smoke.json`：eval MSE 约 0.0767，eval rank correlation 约 0.281
 - `PYTHONPATH=src python scripts/export_flow_pairs.py --config configs/flow_pair_smoke.json`：输出 3 条 latent pair
+- `PYTHONPATH=src python scripts/export_flow_training_data.py --config configs/flow_train_smoke.json`：输出 9 条 flow training record
+- `PYTHONPATH=src python scripts/train_flow.py --config configs/flow_train_smoke.json`：flow MSE 约 0.17735
 
 ## 进入下一阶段的条件
 
-满足以下条件后，进入 flow trainer：
+满足以下条件后，进入 flow-guided sampler：
 
-- `FlowTrainingRecord` schema 落地
-- flow training sample 构造有测试
-- flow trainer smoke 可运行
-- flow summary 输出 loss 和 trajectory 统计
+- flow velocity checkpoint 可加载
+- trajectory sampling 可运行
+- trajectory 指标可输出
+- `run_flow_curriculum.py` 可选择 sampler 类型

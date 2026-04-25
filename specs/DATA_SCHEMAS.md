@@ -192,10 +192,25 @@
 | `z0` | `list[float]` | source latent |
 | `z1` | `list[float]` | frontier latent |
 
-## 13. 当前未实现但计划中的对象
+## 13. FlowTrainingRecord
+
+代码位置：`src/flowcurriculum_r0/schemas/flow.py`
+
+用途：flow matching 训练样本，由 `LatentPairRecord` 插值得到。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `sample_id` | `str` | 样本 ID |
+| `pair_id` | `str` | 来源 pair ID |
+| `round_id` | `int` | 来源轮次 |
+| `u` | `float` | flow time，位于 0 到 1 之间 |
+| `z_u` | `list[float]` | 插值后的 latent |
+| `target_velocity` | `list[float]` | 目标速度，当前为 `z1 - z0` |
+
+## 14. 当前未实现但计划中的对象
 
 | 对象 | 计划用途 |
 |---|---|
-| `FlowTrainingRecord` | 后续 flow matching 训练中包含 `u`, `z_u`, `target_velocity` 的样本 |
+| `FlowTrajectoryRecord` | 后续记录采样轨迹和 rollout 诊断 |
 
-这个对象等 flow trainer 开始时再正式落代码。
+这个对象等 flow sampler/trajectory analysis 开始时再正式落代码。

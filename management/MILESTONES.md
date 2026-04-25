@@ -52,11 +52,13 @@
 - flow pair schema
 - source/frontier nearest pairing
 - flow pair 导出脚本
+- flow training record schema
+- flow trainer smoke
 
 待完成：
 
-- flow training sample 构造
-- flow trainer scaffold
+- trajectory sampler
+- flow-guided curriculum integration
 
 ## M3：Phase 2 完成
 

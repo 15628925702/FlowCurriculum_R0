@@ -36,3 +36,27 @@ class LatentPairRecord:
             z0=[float(item) for item in data.get("z0", [])],
             z1=[float(item) for item in data.get("z1", [])],
         )
+
+
+@dataclass(slots=True)
+class FlowTrainingRecord:
+    sample_id: str
+    pair_id: str
+    round_id: int
+    u: float
+    z_u: list[float]
+    target_velocity: list[float]
+
+    def to_dict(self) -> dict[str, Any]:
+        return to_plain_dict(self)
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "FlowTrainingRecord":
+        return cls(
+            sample_id=str(data["sample_id"]),
+            pair_id=str(data["pair_id"]),
+            round_id=int(data["round_id"]),
+            u=float(data.get("u", 0.0)),
+            z_u=[float(item) for item in data.get("z_u", [])],
+            target_velocity=[float(item) for item in data.get("target_velocity", [])],
+        )

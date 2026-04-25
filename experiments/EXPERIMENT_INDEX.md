@@ -16,3 +16,4 @@
 | EXP-0002 | 2026-04-26 | scorer 数据导出 smoke | `configs/smoke.json` | 可从多轮 baseline buffer 导出 feature/label JSONL | `experiments/reports/EXP-0002_scorer_data_export.md` |
 | EXP-0003 | 2026-04-26 | learned scorer smoke | `configs/scorer_smoke.json` | linear scorer 可训练、可评估、可作为 flow curriculum scorer 服务加载 | `experiments/reports/EXP-0003_learned_scorer_smoke.md` |
 | EXP-0004 | 2026-04-26 | flow pair export smoke | `configs/flow_pair_smoke.json` | 可用 learned scorer 构建 source/frontier pools 并导出 latent pairs | `experiments/reports/EXP-0004_flow_pair_export.md` |
+| EXP-0005 | 2026-04-26 | flow trainer smoke | `configs/flow_train_smoke.json` | latent pairs 可转成 flow training records，并训练线性速度场 checkpoint | `experiments/reports/EXP-0005_flow_trainer_smoke.md` |

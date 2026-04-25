@@ -4,14 +4,14 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架、scorer 训练/评估闭环，以及 flow pair scaffold。当前下一步是 flow training sample 和 flow trainer scaffold。
+项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold，以及 flow trainer scaffold。当前下一步是 trajectory sampler 和 flow-guided sampler 集成。
 
 ## 现在最重要的事情
 
-1. 定义 `FlowTrainingRecord`
-2. 实现 flow training sample builder
-3. 实现 first flow trainer scaffold
-4. 增加 flow training smoke 脚本
+1. 实现 flow velocity checkpoint loader 到 sampler
+2. 增加 trajectory sampling scaffold
+3. 增加 velocity norm / smoothness 指标
+4. 让 `run_flow_curriculum.py` 支持 flow-guided sampler
 
 ## 最近已经做了什么
 
@@ -51,10 +51,17 @@
 - 增加 `flow_pair_smoke.json`
 - 增加 flow 模块规格和 EXP-0004
 - 测试扩展到 16 个并通过
+- 增加 `FlowTrainingRecord`
+- 实现 flow training sample builder
+- 实现 `LinearVelocityField`
+- 增加 `export_flow_training_data.py`
+- 增加 `train_flow.py`
+- 增加 EXP-0005
+- 测试扩展到 18 个并通过
 
 ## 接下来最推荐的动作
 
-- 继续做 flow training sample 和 trainer scaffold。
+- 继续做 trajectory sampler 和 flow-guided sampler integration。
 
 ## 当前不要做什么
 
@@ -74,4 +81,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 flow pair scaffold，下一步是 flow training sample / trainer scaffold。
+项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 flow pair/trainer scaffold，下一步是 trajectory sampler / flow-guided sampler integration。
