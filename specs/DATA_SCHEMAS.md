@@ -1,25 +1,143 @@
 # 数据结构规范
 
-## 当前计划的核心对象
+最后更新时间：2026-04-26
 
-- `TaskRecord`
-- `TaskExecutionRecord`
-- `TaskBlueprint`
-- `SolverStateSummary`
-- `DifficultyFeatureRecord`
-- `DifficultyLabelRecord`
-- `CurriculumBatchRecord`
+当前版本：`schema-v0.1`
 
-## 当前要求
+这份文档必须和 `src/flowcurriculum_r0/schemas/` 保持一致。新增字段时，先改 schema，再改这里。
 
-在正式写代码前，这个文件需要补充：
+---
 
-- 字段定义
-- 字段类型
-- 必填/可选
-- 版本号
-- 兼容策略
+## 1. TaskRecord
 
-## 注意
+代码位置：`src/flowcurriculum_r0/schemas/task.py`
 
-不要在代码中随意扩字段而不更新这里。
+用途：表示一条完整工具调用任务。
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `task_id` | `str` | 是 | 全局唯一任务 ID |
+| `round_id` | `int` | 是 | 任务生成轮次 |
+| `query` | `str` | 是 | 用户问题 |
+| `tool_menu` | `list[ToolSpec]` | 是 | 可用工具菜单 |
+| `gold_calls` | `list[ToolCall]` | 是 | 目标工具调用序列 |
+| `spec` | `TaskSpec` | 是 | 任务规格 |
+| `source` | `str` | 否 | 任务来源，默认 `baseline` |
+
+## 2. ToolSpec
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `name` | `str` | 是 | 工具名 |
+| `description` | `str` | 是 | 工具描述 |
+| `parameters` | `dict[str, str]` | 否 | 参数名与类型说明 |
+
+## 3. ToolCall
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `name` | `str` | 是 | 被调用工具名 |
+| `arguments` | `dict[str, Any]` | 否 | 工具参数 |
+
+## 4. TaskSpec
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `domain` | `str` | 是 | 任务领域 |
+| `context_type` | `str` | 否 | 上下文类型，默认 `synthetic` |
+| `source` | `str` | 否 | 规格来源 |
+| `metadata` | `dict[str, Any]` | 否 | 扩展信息 |
+
+## 5. TaskExecutionRecord
+
+代码位置：`src/flowcurriculum_r0/schemas/execution.py`
+
+用途：记录 Solver 对任务的一次执行结果。
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `task_id` | `str` | 是 | 对应任务 ID |
+| `round_id` | `int` | 是 | 执行轮次 |
+| `solver_id` | `str` | 是 | Solver 标识 |
+| `success` | `bool` | 是 | 是否成功 |
+| `reward` | `float` | 是 | 奖励值 |
+| `error_type` | `ErrorType` | 否 | 错误类型 |
+| `steps` | `int` | 否 | 执行步数 |
+| `trace` | `list[dict]` | 否 | 执行轨迹 |
+
+## 6. ErrorType
+
+| 值 | 说明 |
+|---|---|
+| `none` | 无错误 |
+| `format` | 格式错误 |
+| `structural` | 调用结构错误 |
+| `semantic` | 语义错误 |
+| `grounding` | 参数或证据 grounding 错误 |
+| `invalid` | 无效任务或无效执行 |
+
+## 7. TaskBlueprint
+
+代码位置：`src/flowcurriculum_r0/schemas/blueprint.py`
+
+用途：任务的结构画像，后续 scorer 和 flow 都围绕它工作。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `task_id` | `str` | 来源任务 ID |
+| `round_id` | `int` | 来源轮次 |
+| `domain` | `str` | 领域 |
+| `context_type` | `str` | 上下文类型 |
+| `menu_size` | `int` | 工具菜单大小 |
+| `gold_call_count` | `int` | 目标调用数量 |
+| `call_depth` | `int` | 调用深度，当前等于 `gold_call_count` |
+| `dependency_density` | `float` | 多步依赖密度的启发式估计 |
+| `cross_tool_coupling` | `float` | 跨工具耦合程度 |
+| `parameter_graph_width` | `int` | 单次调用最大参数数 |
+| `query_length` | `int` | query token 数 |
+| `constraint_count` | `int` | 约束词数量 |
+| `lexical_specificity` | `float` | 词汇具体性 |
+| `ambiguity_indicator` | `float` | 歧义指标 |
+| `grounding_score` | `float` | gold call 是否能在工具菜单中 grounding |
+| `parser_robustness` | `float` | 是否容易结构化解析 |
+| `semantic_fragility` | `float` | 语义脆弱性 |
+| `repairability` | `float` | 可修复性 |
+
+## 8. SolverStateSummary
+
+代码位置：`src/flowcurriculum_r0/schemas/state.py`
+
+用途：描述当前 Solver 的状态，供 scorer 和 flow 使用。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `round_id` | `int` | 当前轮次 |
+| `overall_accuracy` | `float` | 总体准确率 |
+| `bucket_accuracy` | `dict[str, float]` | 按领域或 bucket 的准确率 |
+| `error_histogram` | `dict[str, int]` | 错误类型分布 |
+| `coverage_gaps` | `dict[str, float]` | 覆盖缺口 |
+| `tool_depth_weakness` | `dict[str, float]` | 按调用深度的弱点 |
+| `loss_trend` | `list[float]` | 预留训练 loss 趋势 |
+
+## 9. CurriculumBatchRecord
+
+代码位置：`src/flowcurriculum_r0/schemas/curriculum.py`
+
+用途：记录一轮实际用于训练的课程任务集合。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `round_id` | `int` | 课程轮次 |
+| `task_ids` | `list[str]` | 课程包含的任务 ID |
+| `source_stats` | `dict[str, Any]` | source pool 统计 |
+| `frontier_stats` | `dict[str, Any]` | frontier pool 统计 |
+
+## 10. 当前未实现但计划中的对象
+
+| 对象 | 计划用途 |
+|---|---|
+| `DifficultyFeatureRecord` | learned scorer 的输入特征 |
+| `DifficultyLabelRecord` | delayed learning gain 标签 |
+| `LatentPairRecord` | flow 训练用 `(z0, z1)` 配对 |
+
+这些对象等 Phase 2/3 开始时再正式落代码。

@@ -15,3 +15,21 @@ def test_task_buffer_round_trip(tmp_path) -> None:
     assert len(buffer.load_tasks()) == 2
     assert len(buffer.load_executions(round_id=1)) == 2
     assert len(buffer.load_blueprints(round_id=1)) == 2
+
+
+def test_task_buffer_queries_and_summary(tmp_path) -> None:
+    tasks, executions = run_baseline_round(round_id=1, task_count=6)
+    buffer = TaskBuffer(tmp_path)
+    buffer.append_tasks(tasks)
+    buffer.append_executions(executions)
+    buffer.append_blueprints([extract_blueprint(task) for task in tasks])
+
+    assert len(buffer.load_tasks(domain="travel")) == 2
+    assert len(buffer.load_executions(error_type="grounding")) == 3
+    assert len(buffer.load_accepted_tasks()) == 3
+    assert len(buffer.load_rejected_tasks()) == 3
+
+    summary = buffer.summary()
+    assert summary["tasks"] == 6
+    assert summary["accepted_tasks"] == 3
+    assert summary["rejected_tasks"] == 3

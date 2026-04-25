@@ -1,11 +1,13 @@
 {
   "run_name": "smoke",
   "round_id": 1,
+  "rounds": 3,
   "task_count": 9,
   "sample_count": 4,
   "latent_dim": 16,
   "source_quantile": 0.4,
   "frontier_quantile": 0.3,
   "frontier_threshold": 0.4,
-  "buffer_dir": "data/buffers/smoke"
+  "buffer_dir": "data/buffers/smoke",
+  "reset_buffer": true
 }

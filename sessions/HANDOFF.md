@@ -4,14 +4,14 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架，可以运行 smoke 测试。当前处于从 Phase 0 进入 Phase 1 的节点。
+项目已经完成第一版代码骨架，并完成 Phase 1 的第一批增量：多轮 baseline、buffer 查询、schema 文档同步。当前下一步是 scorer feature/label 管线。
 
 ## 现在最重要的事情
 
-1. 扩展 baseline loop 支持多轮运行
-2. 完善数据结构规范
-3. 增加 buffer 查询能力
-4. 建立第一份正式实验报告
+1. 定义 `DifficultyFeatureRecord` / `DifficultyLabelRecord`
+2. 实现 scorer feature builder
+3. 实现 delayed learning gain label builder
+4. 导出 scorer 训练数据
 
 ## 最近已经做了什么
 
@@ -25,10 +25,16 @@
 - 添加 `configs/smoke.json`
 - 添加 `scripts/run_baseline.py` 和 `scripts/run_flow_curriculum.py`
 - 添加 4 个单元测试并通过
+- baseline 支持 3 轮 synthetic 运行
+- buffer 支持 round/domain/source/success/error_type 查询
+- buffer 支持 accepted/rejected 和 summary
+- `specs/DATA_SCHEMAS.md` 已更新
+- 增加 baseline/blueprint 模块规格
+- 测试扩展到 7 个并通过
 
 ## 接下来最推荐的动作
 
-- 继续做 Phase 1，把 baseline 从 smoke demo 扩成可积累数据的多轮 baseline。
+- 继续做 Phase 1 的 scorer 数据准备：feature/label schema、builder、导出脚本、测试。
 
 ## 当前不要做什么
 
@@ -48,4 +54,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0` 可运行代码骨架，下一步进入 `Phase 1`：多轮 baseline、buffer 深化、schema 文档补全。
+项目已完成 `Phase 0` 和 Phase 1 的 baseline/buffer/schema 增量，下一步是 scorer feature/label 数据管线。

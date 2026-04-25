@@ -8,7 +8,8 @@ def test_extract_blueprint_has_expected_core_fields() -> None:
 
     assert blueprint.task_id == tasks[0].task_id
     assert blueprint.menu_size == 3
-    assert blueprint.gold_call_count == 1
+    assert blueprint.gold_call_count == 2
+    assert blueprint.call_depth == 2
     assert blueprint.parser_robustness == 1.0
 
 

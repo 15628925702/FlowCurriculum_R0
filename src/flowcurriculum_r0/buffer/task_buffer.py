@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from collections import Counter, defaultdict
 from pathlib import Path
+from shutil import rmtree
 
 from flowcurriculum_r0.buffer.jsonl_store import JsonlStore
-from flowcurriculum_r0.schemas import TaskBlueprint, TaskExecutionRecord, TaskRecord
+from flowcurriculum_r0.schemas import ErrorType, TaskBlueprint, TaskExecutionRecord, TaskRecord
 
 
 class TaskBuffer:
@@ -15,6 +17,10 @@ class TaskBuffer:
         )
         self.blueprints = JsonlStore(self.root / "blueprints.jsonl", TaskBlueprint.from_dict)
 
+    def clear(self) -> None:
+        if self.root.exists():
+            rmtree(self.root)
+
     def append_tasks(self, tasks: list[TaskRecord]) -> None:
         self.tasks.append(tasks)
 
@@ -24,20 +30,90 @@ class TaskBuffer:
     def append_blueprints(self, blueprints: list[TaskBlueprint]) -> None:
         self.blueprints.append(blueprints)
 
-    def load_tasks(self, round_id: int | None = None) -> list[TaskRecord]:
+    def load_tasks(
+        self,
+        round_id: int | None = None,
+        domain: str | None = None,
+        source: str | None = None,
+    ) -> list[TaskRecord]:
         tasks = self.tasks.load()
-        if round_id is None:
-            return tasks
-        return [task for task in tasks if task.round_id == round_id]
+        return [
+            task
+            for task in tasks
+            if (round_id is None or task.round_id == round_id)
+            and (domain is None or task.spec.domain == domain)
+            and (source is None or task.source == source or task.spec.source == source)
+        ]
 
-    def load_executions(self, round_id: int | None = None) -> list[TaskExecutionRecord]:
+    def load_executions(
+        self,
+        round_id: int | None = None,
+        success: bool | None = None,
+        error_type: ErrorType | str | None = None,
+    ) -> list[TaskExecutionRecord]:
         executions = self.executions.load()
-        if round_id is None:
-            return executions
-        return [execution for execution in executions if execution.round_id == round_id]
+        normalized_error_type = (
+            ErrorType(error_type) if isinstance(error_type, str) else error_type
+        )
+        return [
+            execution
+            for execution in executions
+            if (round_id is None or execution.round_id == round_id)
+            and (success is None or execution.success == success)
+            and (
+                normalized_error_type is None
+                or execution.error_type == normalized_error_type
+            )
+        ]
 
-    def load_blueprints(self, round_id: int | None = None) -> list[TaskBlueprint]:
+    def load_blueprints(
+        self, round_id: int | None = None, domain: str | None = None
+    ) -> list[TaskBlueprint]:
         blueprints = self.blueprints.load()
-        if round_id is None:
-            return blueprints
-        return [blueprint for blueprint in blueprints if blueprint.round_id == round_id]
+        return [
+            blueprint
+            for blueprint in blueprints
+            if (round_id is None or blueprint.round_id == round_id)
+            and (domain is None or blueprint.domain == domain)
+        ]
+
+    def load_accepted_tasks(self, round_id: int | None = None) -> list[TaskRecord]:
+        successful_ids = {
+            execution.task_id
+            for execution in self.load_executions(round_id=round_id, success=True)
+        }
+        return [task for task in self.load_tasks(round_id=round_id) if task.task_id in successful_ids]
+
+    def load_rejected_tasks(self, round_id: int | None = None) -> list[TaskRecord]:
+        failed_ids = {
+            execution.task_id
+            for execution in self.load_executions(round_id=round_id, success=False)
+        }
+        return [task for task in self.load_tasks(round_id=round_id) if task.task_id in failed_ids]
+
+    def summary(self) -> dict:
+        tasks = self.load_tasks()
+        executions = self.load_executions()
+        blueprints = self.load_blueprints()
+        task_rounds = Counter(task.round_id for task in tasks)
+        domain_counts = Counter(task.spec.domain for task in tasks)
+        error_counts = Counter(execution.error_type.value for execution in executions)
+        success_by_round: dict[int, list[bool]] = defaultdict(list)
+        for execution in executions:
+            success_by_round[execution.round_id].append(execution.success)
+        accuracy_by_round = {
+            str(round_id): sum(values) / len(values)
+            for round_id, values in sorted(success_by_round.items())
+            if values
+        }
+        return {
+            "tasks": len(tasks),
+            "executions": len(executions),
+            "blueprints": len(blueprints),
+            "rounds": dict(sorted(task_rounds.items())),
+            "domains": dict(sorted(domain_counts.items())),
+            "errors": dict(sorted(error_counts.items())),
+            "accuracy_by_round": accuracy_by_round,
+            "accepted_tasks": len(self.load_accepted_tasks()),
+            "rejected_tasks": len(self.load_rejected_tasks()),
+        }

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 from flowcurriculum_r0.baseline import run_baseline_round
 from flowcurriculum_r0.blueprint import BlueprintEncoder, extract_blueprint
@@ -24,10 +25,26 @@ def main() -> None:
     config = load_config(root / args.config)
     round_id = int(config["round_id"])
     buffer = TaskBuffer(root / config["buffer_dir"])
+    if bool(config.get("reset_buffer", False)):
+        buffer.clear()
 
-    tasks, executions = run_baseline_round(round_id, int(config["task_count"]))
-    blueprints = [extract_blueprint(task) for task in tasks]
-    state = build_solver_state_summary(round_id, tasks, executions)
+    all_tasks = []
+    all_executions = []
+    all_blueprints = []
+    rounds = int(config.get("rounds", 1))
+    for offset in range(rounds):
+        current_round = round_id + offset
+        tasks, executions = run_baseline_round(current_round, int(config["task_count"]))
+        blueprints = [extract_blueprint(task) for task in tasks]
+        buffer.append_tasks(tasks)
+        buffer.append_executions(executions)
+        buffer.append_blueprints(blueprints)
+        all_tasks.extend(tasks)
+        all_executions.extend(executions)
+        all_blueprints.extend(blueprints)
+
+    state = build_solver_state_summary(round_id + rounds - 1, all_tasks, all_executions)
+    blueprints = all_blueprints
     scored = [(blueprint, score_blueprint(blueprint, state)) for blueprint in blueprints]
 
     source_pool = build_source_pool(scored, float(config["source_quantile"]))
@@ -41,14 +58,11 @@ def main() -> None:
     encoder = BlueprintEncoder(latent_dim=int(config["latent_dim"]))
     latents = encoder.encode_many(samples)
 
-    buffer.append_tasks(tasks)
-    buffer.append_executions(executions)
-    buffer.append_blueprints(blueprints)
-
     sample_scores = [score_blueprint(sample, state) for sample in samples]
     result = {
         "round_id": round_id,
-        "tasks": len(tasks),
+        "rounds": rounds,
+        "tasks": len(all_tasks),
         "source_pool": len(source_pool),
         "frontier_pool": len(frontier_pool),
         "sampled_blueprints": len(samples),
@@ -58,8 +72,17 @@ def main() -> None:
         ),
         "coverage_entropy": coverage_entropy(samples),
         "example_prompt": prompts[0] if prompts else "",
+        "buffer": buffer.summary(),
     }
+    _write_run_output(root, config, "flow_curriculum_summary.json", result)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+
+
+def _write_run_output(root: Path, config: dict, filename: str, payload: dict) -> None:
+    run_name = str(config.get("run_name", "smoke"))
+    target = root / "runs" / run_name / filename
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
 
 
 if __name__ == "__main__":

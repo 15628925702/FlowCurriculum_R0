@@ -10,7 +10,9 @@ from flowcurriculum_r0.schemas import (
 )
 
 
-def run_baseline_round(round_id: int, task_count: int) -> tuple[list[TaskRecord], list[TaskExecutionRecord]]:
+def run_baseline_round(
+    round_id: int, task_count: int
+) -> tuple[list[TaskRecord], list[TaskExecutionRecord]]:
     tasks = [_make_task(round_id, idx) for idx in range(task_count)]
     executions = [_solve_task(task) for task in tasks]
     return tasks, executions
@@ -33,6 +35,13 @@ def _make_task(round_id: int, idx: int) -> TaskRecord:
         gold = [ToolCall(name="search", arguments={"query": f"travel item {idx}"})]
         query = f"Search the travel record for item {idx}."
 
+    if idx % 5 == 0:
+        gold = [
+            gold[0],
+            ToolCall(name="lookup", arguments={"key": f"cross-check-{idx}"}),
+        ]
+        query = f"{query} Then cross-check the result using the structured record."
+
     return TaskRecord(
         task_id=f"base-r{round_id}-{idx:04d}",
         round_id=round_id,
@@ -44,7 +53,8 @@ def _make_task(round_id: int, idx: int) -> TaskRecord:
 
 
 def _solve_task(task: TaskRecord) -> TaskExecutionRecord:
-    success = task.spec.domain != "calendar"
+    call_depth = len(task.gold_calls)
+    success = _synthetic_success(task.spec.domain, task.round_id, call_depth)
     return TaskExecutionRecord(
         task_id=task.task_id,
         round_id=task.round_id,
@@ -55,3 +65,11 @@ def _solve_task(task: TaskRecord) -> TaskExecutionRecord:
         steps=len(task.gold_calls),
         trace=[{"gold_tool": call.name} for call in task.gold_calls],
     )
+
+
+def _synthetic_success(domain: str, round_id: int, call_depth: int) -> bool:
+    if call_depth > 1 and round_id < 3:
+        return False
+    if domain == "calendar" and round_id < 2:
+        return False
+    return True

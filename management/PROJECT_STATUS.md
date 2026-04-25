@@ -8,7 +8,7 @@
 
 ## 当前阶段
 
-阶段：`Phase 0 基础工程完成，准备进入 Phase 1 baseline 与 buffer 深化`
+阶段：`Phase 1 baseline 与 buffer 深化进行中`
 
 ## 已完成
 
@@ -27,37 +27,45 @@
 - 实现 source/frontier pool 构造与简化 frontier sampler
 - 实现 summary prompt verbalizer
 - 增加 smoke 配置、运行脚本和 4 个单元测试
+- baseline smoke loop 支持 3 轮合成运行
+- buffer 支持按 round/domain/source/success/error_type 查询
+- buffer 支持 accepted/rejected 任务切片和 summary
+- `runs/smoke/` 支持输出 baseline 与 flow curriculum summary
+- `specs/DATA_SCHEMAS.md` 已和当前 schema 对齐
+- 增加 baseline 和 blueprint 模块规格
+- 测试扩展到 7 个
 
 ## 正在进行
 
-- 准备从 scaffold 进入更完整的 Phase 1
+- Phase 1 仍在推进，下一步是 learned scorer 所需的数据准备
 
 ## 下一步
 
-1. 扩展 baseline loop，使其能支持多轮运行和更真实的 accepted/rejected 记录
-2. 完善 `TaskBlueprint` 字段定义和 `specs/DATA_SCHEMAS.md`
-3. 增加实验运行目录输出，不只写 buffer
-4. 建立第一份实验报告：`EXP-0001_smoke_scaffold`
-5. 开始拆 `Phase 1` 的任务清单
+1. 定义 `DifficultyFeatureRecord` 和 `DifficultyLabelRecord`
+2. 实现 scorer feature builder
+3. 实现 delayed learning gain label builder
+4. 将 smoke baseline 输出转为 scorer 可训练样本
+5. 补 `specs/modules/scorer.md`
 
 ## 当前判断
 
 当前第一版不是正式算法实现，而是“可运行、可测试、可记录”的工程基线。它的价值是让后续 scorer、flow、verbalizer 都有稳定接入点。
 
-- 代码已经能跑通 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
+- 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
-- 下一步重点是把 baseline 和数据记录做厚，而不是直接上复杂模型
+- 下一步重点是把 scorer 的 feature/label 数据管线做出来
 
 ## 验证结果
 
-- `pytest -q`：4 passed
+- `pytest -q`：7 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
+- `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 
 ## 进入下一阶段的条件
 
-满足以下条件后，进入 Phase 2 scorer：
+满足以下条件后，进入正式 learned scorer 训练：
 
-- baseline 支持多轮任务生成与记录
-- blueprint schema 补全并写入规范
-- task buffer 可稳定按 round/domain/error type 查询
-- 至少有一份正式 smoke 实验报告
+- `DifficultyFeatureRecord` / `DifficultyLabelRecord` schema 落地
+- feature builder 和 label builder 有测试
+- smoke 数据能导出 scorer train/eval 表
+- heuristic scorer 和 learned scorer 有统一接口

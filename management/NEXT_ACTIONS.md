@@ -4,22 +4,21 @@
 
 ### A 级
 
-- 扩展 baseline loop 支持多轮运行
-- 完善 `specs/DATA_SCHEMAS.md`
-- 为 smoke run 生成正式实验报告
-- 增加 task buffer 查询能力：按 `round/domain/error_type`
+- 定义 `DifficultyFeatureRecord` / `DifficultyLabelRecord`
+- 实现 scorer feature builder
+- 实现 delayed learning gain label builder
+- 增加 scorer 数据导出脚本
 
 ### B 级
 
-- 增加 `runs/` 下的实验输出结构
-- 增加 module spec：`baseline.md`、`blueprint.md`
-- 增加 smoke CLI 输出到 JSON 文件的能力
+- 补 `specs/modules/scorer.md`
+- 增加 learned scorer 的统一接口
+- 增加 scorer eval 指标：rank correlation / bucket gain correlation
 
 ### C 级
 
-- 增加更细的 blueprint extractor 测试
-- 增加 solver state summary 测试
-- 增加 metrics 测试
+- 给 `runs/` 输出增加 run metadata
+- 给 baseline 领域/工具菜单做配置化
 
 ## 不要提前做的事
 
@@ -36,7 +35,7 @@
 
 只要下面 4 条完成，就算本周推进合格：
 
-1. baseline 可运行多轮
-2. buffer 查询能力补齐
-3. schema 文档和代码一致
-4. smoke 实验被正式登记
+1. scorer feature/label schema 落地
+2. scorer 数据集可从 smoke buffer 生成
+3. feature/label builder 测试通过
+4. scorer 模块规格写入文档

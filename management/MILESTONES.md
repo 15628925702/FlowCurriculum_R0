@@ -25,7 +25,7 @@
 
 ## M2：Phase 1 完成
 
-状态：`进行前准备`
+状态：`进行中`
 
 完成标志：
 
@@ -33,6 +33,19 @@
 - task buffer 可记录
 - blueprint extractor 初版可用
 - 错误分类初版可用
+- 多轮 baseline 可运行
+- buffer 可按 round/domain/error 查询
+
+当前已完成：
+
+- 多轮 baseline
+- buffer 查询和 summary
+- schema 文档对齐
+- baseline/blueprint 模块规格
+
+待完成：
+
+- scorer feature/label 数据管线
 
 ## M3：Phase 2 完成
 
