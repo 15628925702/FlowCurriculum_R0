@@ -4,16 +4,16 @@
 
 ### A 级
 
-- 定义 `LatentPairRecord`
-- 实现 source/frontier pairing scaffold
-- 增加 flow pair 导出脚本
-- 补 `specs/modules/flow.md`
+- 定义 `FlowTrainingRecord`
+- 实现 flow training sample builder
+- 实现 first flow trainer scaffold
+- 增加 flow training smoke 脚本
 
 ### B 级
 
-- 增加 flow pair 测试
-- 在 flow summary 中记录 scorer 类型和 checkpoint
 - 增加 flow pairing 可视化数据输出
+- 增加 flow loss 指标
+- 增加 trajectory smoothness 指标
 
 ### C 级
 
@@ -35,7 +35,7 @@
 
 只要下面 4 条完成，就算本周推进合格：
 
-1. flow pair schema 落地
-2. source/frontier pairing scaffold 可运行
-3. flow pair 导出脚本可运行
-4. flow 模块规格写入文档
+1. flow training sample schema 落地
+2. flow sample builder 可运行
+3. flow trainer smoke 可运行
+4. flow loss 指标可输出

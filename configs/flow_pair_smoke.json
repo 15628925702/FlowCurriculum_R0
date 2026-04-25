@@ -1,0 +1,12 @@
+{
+  "run_name": "smoke",
+  "buffer_dir": "data/buffers/smoke",
+  "round_id": 3,
+  "latent_dim": 16,
+  "source_quantile": 0.4,
+  "frontier_quantile": 0.3,
+  "scorer_type": "learned",
+  "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
+  "pairs_path": "runs/smoke/latent_pairs.jsonl",
+  "summary_path": "runs/smoke/flow_pair_summary.json"
+}

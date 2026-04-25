@@ -8,7 +8,7 @@
 
 ## 当前阶段
 
-阶段：`Phase 1 learned scorer 评估口径完成`
+阶段：`Phase 3 flow pair scaffold 完成`
 
 ## 已完成
 
@@ -54,18 +54,25 @@
 - scorer 评估增加 `bucket_gain_correlation`
 - `eval_scorer.py` 同时输出 all/train/eval 指标
 - 测试扩展到 14 个
+- 增加 `LatentPairRecord`
+- 实现 nearest source/frontier latent pairing
+- buffer 支持 latent pairs 覆盖写入和读取
+- 增加 `scripts/export_flow_pairs.py`
+- 增加 `configs/flow_pair_smoke.json`
+- 增加 flow 模块规格和 EXP-0004 实验报告
+- 测试扩展到 16 个
 
 ## 正在进行
 
-- Phase 1 scorer 侧已可交接，下一步开始 flow pair scaffold
+- flow pair 数据准备已可交接，下一步进入 flow training record / flow trainer scaffold
 
 ## 下一步
 
-1. 定义 `LatentPairRecord`
-2. 实现 source/frontier pairing scaffold
-3. 增加 flow pair 导出脚本
-4. 补 `specs/modules/flow.md`
-5. 在 flow curriculum summary 中记录 scorer 类型和 checkpoint
+1. 定义 `FlowTrainingRecord`
+2. 从 latent pairs 构造 `(z_u, u, target_velocity)`
+3. 实现 conditional flow MLP scaffold 或标准库线性速度场 baseline
+4. 增加 flow training smoke 脚本
+5. 增加 flow loss / trajectory 指标
 
 ## 当前判断
 
@@ -73,21 +80,23 @@
 
 - 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
-- learned scorer 的基础闭环和评估口径已经跑通，下一步重点转向 flow 训练数据准备
+- flow pair 已经能从 learned scorer 和 blueprint latent 中导出，下一步重点是构造 flow training samples 和训练器
 
 ## 验证结果
 
-- `pytest -q`：14 passed
+- `pytest -q`：16 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
 - `PYTHONPATH=src python scripts/train_scorer.py --config configs/scorer_smoke.json`：可输出 checkpoint
 - `PYTHONPATH=src python scripts/eval_scorer.py --config configs/scorer_smoke.json`：eval MSE 约 0.0767，eval rank correlation 约 0.281
+- `PYTHONPATH=src python scripts/export_flow_pairs.py --config configs/flow_pair_smoke.json`：输出 3 条 latent pair
 
 ## 进入下一阶段的条件
 
-满足以下条件后，进入 Phase 3 flow：
+满足以下条件后，进入 flow trainer：
 
-- flow 可以读取 learned scorer 分数作为 pool 构造依据
-- flow pair 数据结构落地
-- source/frontier pairing 有测试
+- `FlowTrainingRecord` schema 落地
+- flow training sample 构造有测试
+- flow trainer smoke 可运行
+- flow summary 输出 loss 和 trajectory 统计

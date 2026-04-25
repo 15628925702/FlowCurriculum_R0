@@ -48,3 +48,26 @@ def test_task_buffer_replaces_difficulty_features(tmp_path) -> None:
     buffer.replace_difficulty_features(features[:1])
 
     assert len(buffer.load_difficulty_features()) == 1
+
+
+def test_task_buffer_replaces_latent_pairs(tmp_path) -> None:
+    from flowcurriculum_r0.schemas import LatentPairRecord
+
+    buffer = TaskBuffer(tmp_path)
+    pair = LatentPairRecord(
+        pair_id="pair-1",
+        round_id=1,
+        source_task_id="s",
+        frontier_task_id="f",
+        source_score=0.1,
+        frontier_score=0.9,
+        cost=1.0,
+        pairing_type="nearest",
+        z0=[0.0, 1.0],
+        z1=[1.0, 0.0],
+    )
+
+    buffer.replace_latent_pairs([pair])
+    buffer.replace_latent_pairs([])
+
+    assert buffer.load_latent_pairs() == []

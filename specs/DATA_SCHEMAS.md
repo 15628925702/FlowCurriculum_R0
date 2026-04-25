@@ -173,10 +173,29 @@
 | `invalid_delta` | `float` | 无效错误率下降量 |
 | `semantic_fix_delta` | `float` | semantic/grounding 错误率下降量 |
 
-## 12. 当前未实现但计划中的对象
+## 12. LatentPairRecord
+
+代码位置：`src/flowcurriculum_r0/schemas/flow.py`
+
+用途：flow matching 训练前的数据对象，表示一个 source blueprint latent 到 frontier blueprint latent 的配对。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `pair_id` | `str` | 配对 ID |
+| `round_id` | `int` | 来源轮次 |
+| `source_task_id` | `str` | source 任务 ID |
+| `frontier_task_id` | `str` | frontier 任务 ID |
+| `source_score` | `float` | source 任务 scorer 分数 |
+| `frontier_score` | `float` | frontier 任务 scorer 分数 |
+| `cost` | `float` | latent 空间距离 |
+| `pairing_type` | `str` | 当前支持 `nearest` |
+| `z0` | `list[float]` | source latent |
+| `z1` | `list[float]` | frontier latent |
+
+## 13. 当前未实现但计划中的对象
 
 | 对象 | 计划用途 |
 |---|---|
-| `LatentPairRecord` | flow 训练用 `(z0, z1)` 配对 |
+| `FlowTrainingRecord` | 后续 flow matching 训练中包含 `u`, `z_u`, `target_velocity` 的样本 |
 
-这个对象等 Phase 3 开始时再正式落代码。
+这个对象等 flow trainer 开始时再正式落代码。

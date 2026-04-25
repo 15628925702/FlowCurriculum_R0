@@ -4,14 +4,14 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架，并完成 Phase 1 的 baseline/buffer/schema、scorer feature/label 数据管线、learned scorer smoke 训练/评估闭环，以及 round-based train/eval split。当前下一步是 flow pair 数据准备。
+项目已经完成第一版代码骨架、scorer 训练/评估闭环，以及 flow pair scaffold。当前下一步是 flow training sample 和 flow trainer scaffold。
 
 ## 现在最重要的事情
 
-1. 定义 `LatentPairRecord`
-2. 实现 source/frontier pairing scaffold
-3. 增加 flow pair 导出脚本
-4. 补 `specs/modules/flow.md`
+1. 定义 `FlowTrainingRecord`
+2. 实现 flow training sample builder
+3. 实现 first flow trainer scaffold
+4. 增加 flow training smoke 脚本
 
 ## 最近已经做了什么
 
@@ -45,10 +45,16 @@
 - 增加 scorer round-based train/eval split
 - 增加 bucket gain correlation
 - 测试扩展到 14 个并通过
+- 增加 `LatentPairRecord`
+- 实现 nearest pairing
+- 增加 `export_flow_pairs.py`
+- 增加 `flow_pair_smoke.json`
+- 增加 flow 模块规格和 EXP-0004
+- 测试扩展到 16 个并通过
 
 ## 接下来最推荐的动作
 
-- 继续做 flow pair scaffold。
+- 继续做 flow training sample 和 trainer scaffold。
 
 ## 当前不要做什么
 
@@ -68,4 +74,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0` 和 Phase 1 的 baseline/buffer/schema/scorer-data/learned-scorer/eval-split，下一步是 flow pair scaffold。
+项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 flow pair scaffold，下一步是 flow training sample / trainer scaffold。

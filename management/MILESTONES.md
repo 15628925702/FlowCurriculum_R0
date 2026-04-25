@@ -49,10 +49,14 @@
 - scorer checkpoint 和 service 切换
 - scorer train/eval split
 - bucket gain correlation
+- flow pair schema
+- source/frontier nearest pairing
+- flow pair 导出脚本
 
 待完成：
 
-- flow pair 数据准备
+- flow training sample 构造
+- flow trainer scaffold
 
 ## M3：Phase 2 完成
 

@@ -12,3 +12,4 @@
 - 2026-04-26：Phase 1 scorer feature/label 数据管线
 - 2026-04-26：Phase 1 learned scorer smoke
 - 2026-04-26：Phase 1 scorer eval split
+- 2026-04-26：Phase 3 flow pair scaffold

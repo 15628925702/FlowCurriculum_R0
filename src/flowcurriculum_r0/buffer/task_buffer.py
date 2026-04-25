@@ -9,6 +9,7 @@ from flowcurriculum_r0.schemas import (
     DifficultyFeatureRecord,
     DifficultyLabelRecord,
     ErrorType,
+    LatentPairRecord,
     TaskBlueprint,
     TaskExecutionRecord,
     TaskRecord,
@@ -28,6 +29,9 @@ class TaskBuffer:
         )
         self.difficulty_labels = JsonlStore(
             self.root / "difficulty_labels.jsonl", DifficultyLabelRecord.from_dict
+        )
+        self.latent_pairs = JsonlStore(
+            self.root / "latent_pairs.jsonl", LatentPairRecord.from_dict
         )
 
     def clear(self) -> None:
@@ -54,6 +58,9 @@ class TaskBuffer:
 
     def replace_difficulty_labels(self, labels: list[DifficultyLabelRecord]) -> None:
         self.difficulty_labels.replace(labels)
+
+    def replace_latent_pairs(self, pairs: list[LatentPairRecord]) -> None:
+        self.latent_pairs.replace(pairs)
 
     def load_tasks(
         self,
@@ -124,6 +131,17 @@ class TaskBuffer:
             and (domain is None or label.domain == domain)
         ]
 
+    def load_latent_pairs(
+        self, round_id: int | None = None, pairing_type: str | None = None
+    ) -> list[LatentPairRecord]:
+        pairs = self.latent_pairs.load()
+        return [
+            pair
+            for pair in pairs
+            if (round_id is None or pair.round_id == round_id)
+            and (pairing_type is None or pair.pairing_type == pairing_type)
+        ]
+
     def load_accepted_tasks(self, round_id: int | None = None) -> list[TaskRecord]:
         successful_ids = {
             execution.task_id
@@ -165,4 +183,5 @@ class TaskBuffer:
             "rejected_tasks": len(self.load_rejected_tasks()),
             "difficulty_features": len(self.load_difficulty_features()),
             "difficulty_labels": len(self.load_difficulty_labels()),
+            "latent_pairs": len(self.load_latent_pairs()),
         }
