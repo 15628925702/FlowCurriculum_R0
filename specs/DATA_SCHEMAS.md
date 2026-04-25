@@ -132,12 +132,51 @@
 | `source_stats` | `dict[str, Any]` | source pool 统计 |
 | `frontier_stats` | `dict[str, Any]` | frontier pool 统计 |
 
-## 10. 当前未实现但计划中的对象
+## 10. DifficultyFeatureRecord
+
+代码位置：`src/flowcurriculum_r0/schemas/scorer.py`
+
+用途：learned scorer 的输入样本。当前由 `scorer/feature_builder.py` 从 `TaskBlueprint`、执行结果和 Solver 状态生成。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `task_id` | `str` | 对应任务 ID |
+| `round_id` | `int` | 来源轮次 |
+| `domain` | `str` | 任务领域 |
+| `pass_k` | `float` | 当前 smoke 版本中等价于单次 success |
+| `prediction_entropy` | `float` | 基于 domain accuracy 的不确定性代理 |
+| `self_consistency` | `float` | 一致性代理，当前为 `1 - entropy` |
+| `semantic_judge_score` | `float` | 语义质量代理 |
+| `error_type` | `str` | 执行错误类型 |
+| `novelty_score` | `float` | 领域覆盖缺口代理 |
+| `repairability` | `float` | blueprint 可修复性 |
+| `risk_score` | `float` | 任务风险代理 |
+| `query_length` | `int` | query 长度 |
+| `call_depth` | `int` | 调用深度 |
+| `dependency_density` | `float` | 依赖密度 |
+| `solver_domain_accuracy` | `float` | 当前领域准确率 |
+| `solver_overall_accuracy` | `float` | 当前总体准确率 |
+
+## 11. DifficultyLabelRecord
+
+代码位置：`src/flowcurriculum_r0/schemas/scorer.py`
+
+用途：learned scorer 的训练标签。当前由相邻轮次的 delayed learning gain 构造。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `task_id` | `str` | 对应当前轮任务 ID |
+| `round_id` | `int` | 当前轮次 |
+| `domain` | `str` | 任务领域 |
+| `delayed_gain` | `float` | 综合延迟收益 |
+| `bucket_gain` | `float` | 下一轮同领域准确率提升 |
+| `invalid_delta` | `float` | 无效错误率下降量 |
+| `semantic_fix_delta` | `float` | semantic/grounding 错误率下降量 |
+
+## 12. 当前未实现但计划中的对象
 
 | 对象 | 计划用途 |
 |---|---|
-| `DifficultyFeatureRecord` | learned scorer 的输入特征 |
-| `DifficultyLabelRecord` | delayed learning gain 标签 |
 | `LatentPairRecord` | flow 训练用 `(z0, z1)` 配对 |
 
-这些对象等 Phase 2/3 开始时再正式落代码。
+这个对象等 Phase 3 开始时再正式落代码。

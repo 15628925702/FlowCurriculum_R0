@@ -1,6 +1,8 @@
 from flowcurriculum_r0.baseline import run_baseline_round
 from flowcurriculum_r0.blueprint import extract_blueprint
 from flowcurriculum_r0.buffer import TaskBuffer
+from flowcurriculum_r0.scorer import build_difficulty_features
+from flowcurriculum_r0.trainer import build_solver_state_summary
 
 
 def test_task_buffer_round_trip(tmp_path) -> None:
@@ -33,3 +35,16 @@ def test_task_buffer_queries_and_summary(tmp_path) -> None:
     assert summary["tasks"] == 6
     assert summary["accepted_tasks"] == 3
     assert summary["rejected_tasks"] == 3
+
+
+def test_task_buffer_replaces_difficulty_features(tmp_path) -> None:
+    tasks, executions = run_baseline_round(round_id=1, task_count=3)
+    blueprints = [extract_blueprint(task) for task in tasks]
+    state = build_solver_state_summary(1, tasks, executions)
+    features = build_difficulty_features(blueprints, executions, state)
+    buffer = TaskBuffer(tmp_path)
+
+    buffer.replace_difficulty_features(features)
+    buffer.replace_difficulty_features(features[:1])
+
+    assert len(buffer.load_difficulty_features()) == 1

@@ -42,10 +42,13 @@
 - buffer 查询和 summary
 - schema 文档对齐
 - baseline/blueprint 模块规格
+- scorer feature/label schema
+- scorer feature/label builder
+- scorer 数据导出脚本
 
 待完成：
 
-- scorer feature/label 数据管线
+- learned scorer train/eval
 
 ## M3：Phase 2 完成
 

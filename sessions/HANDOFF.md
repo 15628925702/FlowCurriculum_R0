@@ -4,14 +4,14 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架，并完成 Phase 1 的第一批增量：多轮 baseline、buffer 查询、schema 文档同步。当前下一步是 scorer feature/label 管线。
+项目已经完成第一版代码骨架，并完成 Phase 1 的 baseline/buffer/schema 与 scorer feature/label 数据管线。当前下一步是 learned scorer 训练与评估。
 
 ## 现在最重要的事情
 
-1. 定义 `DifficultyFeatureRecord` / `DifficultyLabelRecord`
-2. 实现 scorer feature builder
-3. 实现 delayed learning gain label builder
-4. 导出 scorer 训练数据
+1. 实现 learned scorer MLP
+2. 实现 scorer train/eval 脚本
+3. 增加 rank correlation / bucket gain correlation
+4. 统一 heuristic/learned scorer 接口
 
 ## 最近已经做了什么
 
@@ -31,10 +31,15 @@
 - `specs/DATA_SCHEMAS.md` 已更新
 - 增加 baseline/blueprint 模块规格
 - 测试扩展到 7 个并通过
+- 增加 `DifficultyFeatureRecord` / `DifficultyLabelRecord`
+- 实现 scorer feature/label builder
+- 增加 `scripts/export_scorer_data.py`
+- 增加 scorer 模块规格和 EXP-0002
+- 测试扩展到 10 个并通过
 
 ## 接下来最推荐的动作
 
-- 继续做 Phase 1 的 scorer 数据准备：feature/label schema、builder、导出脚本、测试。
+- 继续做 Phase 1 的 learned scorer：模型、训练脚本、评估脚本、checkpoint。
 
 ## 当前不要做什么
 
@@ -54,4 +59,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0` 和 Phase 1 的 baseline/buffer/schema 增量，下一步是 scorer feature/label 数据管线。
+项目已完成 `Phase 0` 和 Phase 1 的 baseline/buffer/schema/scorer-data 增量，下一步是 learned scorer train/eval。

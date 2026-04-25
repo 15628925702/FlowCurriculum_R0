@@ -5,7 +5,14 @@ from pathlib import Path
 from shutil import rmtree
 
 from flowcurriculum_r0.buffer.jsonl_store import JsonlStore
-from flowcurriculum_r0.schemas import ErrorType, TaskBlueprint, TaskExecutionRecord, TaskRecord
+from flowcurriculum_r0.schemas import (
+    DifficultyFeatureRecord,
+    DifficultyLabelRecord,
+    ErrorType,
+    TaskBlueprint,
+    TaskExecutionRecord,
+    TaskRecord,
+)
 
 
 class TaskBuffer:
@@ -16,6 +23,12 @@ class TaskBuffer:
             self.root / "executions.jsonl", TaskExecutionRecord.from_dict
         )
         self.blueprints = JsonlStore(self.root / "blueprints.jsonl", TaskBlueprint.from_dict)
+        self.difficulty_features = JsonlStore(
+            self.root / "difficulty_features.jsonl", DifficultyFeatureRecord.from_dict
+        )
+        self.difficulty_labels = JsonlStore(
+            self.root / "difficulty_labels.jsonl", DifficultyLabelRecord.from_dict
+        )
 
     def clear(self) -> None:
         if self.root.exists():
@@ -29,6 +42,18 @@ class TaskBuffer:
 
     def append_blueprints(self, blueprints: list[TaskBlueprint]) -> None:
         self.blueprints.append(blueprints)
+
+    def append_difficulty_features(self, features: list[DifficultyFeatureRecord]) -> None:
+        self.difficulty_features.append(features)
+
+    def append_difficulty_labels(self, labels: list[DifficultyLabelRecord]) -> None:
+        self.difficulty_labels.append(labels)
+
+    def replace_difficulty_features(self, features: list[DifficultyFeatureRecord]) -> None:
+        self.difficulty_features.replace(features)
+
+    def replace_difficulty_labels(self, labels: list[DifficultyLabelRecord]) -> None:
+        self.difficulty_labels.replace(labels)
 
     def load_tasks(
         self,
@@ -77,6 +102,28 @@ class TaskBuffer:
             and (domain is None or blueprint.domain == domain)
         ]
 
+    def load_difficulty_features(
+        self, round_id: int | None = None, domain: str | None = None
+    ) -> list[DifficultyFeatureRecord]:
+        features = self.difficulty_features.load()
+        return [
+            feature
+            for feature in features
+            if (round_id is None or feature.round_id == round_id)
+            and (domain is None or feature.domain == domain)
+        ]
+
+    def load_difficulty_labels(
+        self, round_id: int | None = None, domain: str | None = None
+    ) -> list[DifficultyLabelRecord]:
+        labels = self.difficulty_labels.load()
+        return [
+            label
+            for label in labels
+            if (round_id is None or label.round_id == round_id)
+            and (domain is None or label.domain == domain)
+        ]
+
     def load_accepted_tasks(self, round_id: int | None = None) -> list[TaskRecord]:
         successful_ids = {
             execution.task_id
@@ -116,4 +163,6 @@ class TaskBuffer:
             "accuracy_by_round": accuracy_by_round,
             "accepted_tasks": len(self.load_accepted_tasks()),
             "rejected_tasks": len(self.load_rejected_tasks()),
+            "difficulty_features": len(self.load_difficulty_features()),
+            "difficulty_labels": len(self.load_difficulty_labels()),
         }

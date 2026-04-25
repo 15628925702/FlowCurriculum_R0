@@ -4,16 +4,16 @@
 
 ### A 级
 
-- 定义 `DifficultyFeatureRecord` / `DifficultyLabelRecord`
-- 实现 scorer feature builder
-- 实现 delayed learning gain label builder
-- 增加 scorer 数据导出脚本
+- 实现 learned scorer MLP
+- 实现 scorer train/eval 脚本
+- 增加 scorer checkpoint 输出
+- 增加 scorer 统一接口
 
 ### B 级
 
-- 补 `specs/modules/scorer.md`
-- 增加 learned scorer 的统一接口
 - 增加 scorer eval 指标：rank correlation / bucket gain correlation
+- 支持 learned scorer 读取 `runs/smoke/difficulty_features.jsonl` 和 labels
+- 增加 scorer 配置文件
 
 ### C 级
 
@@ -35,7 +35,7 @@
 
 只要下面 4 条完成，就算本周推进合格：
 
-1. scorer feature/label schema 落地
-2. scorer 数据集可从 smoke buffer 生成
-3. feature/label builder 测试通过
-4. scorer 模块规格写入文档
+1. learned scorer 可训练
+2. scorer eval 可运行
+3. learned scorer checkpoint 可保存
+4. heuristic/learned scorer 可通过配置切换
