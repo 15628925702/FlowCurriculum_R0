@@ -36,3 +36,4 @@
 | EXP-0022 | 2026-04-26 | extended diversity dimensions | `configs/flow_eval_protocol_diversity_aware.json` | 扩展 diversity 维度到 menu_size 和 constraint_count，效果保持稳定 -0.042 | `experiments/reports/EXP-0022_extended_diversity_dimensions.md` |
 | EXP-0023 | 2026-04-26 | configurable solver | `configs/configurable_solver_smoke.json` | 配置化 success_rate 和 error_distribution，实际成功率 0.72（配置 0.7） | `experiments/reports/EXP-0023_configurable_solver.md` |
 | EXP-0024 | 2026-04-26 | large scale pairing comparison | `configs/flow_eval_protocol_large_scale.json` | OT pairing 在大规模下显著优于 diversity-aware 和 nearest，coverage entropy delta 改善 98.3% | `experiments/reports/EXP-0024_large_scale_pairing_comparison.md` |
+| EXP-0025 | 2026-04-26 | MLP velocity field | `configs/mlp_flow_smoke.json` | 实现 MLP velocity field，train MSE 改善 36%，但在小数据集上过拟合（eval MSE 退化 182%） | `experiments/reports/EXP-0025_mlp_velocity_field.md` |

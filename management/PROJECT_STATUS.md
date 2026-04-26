@@ -169,6 +169,10 @@
 - 增加 `configs/diverse_training_pipeline_large.json` 和 `configs/diverse_training_pipeline_large_ot.json`
 - 增加 `configs/flow_eval_protocol_large_scale.json`
 - flow sampler 支持 `matching_strategy="nearest"`
+- 实现 MLP velocity field（EXP-0025）
+- 增加 `MLPVelocityField` 和 `train_mlp_flow`
+- 增加 `scripts/train_mlp_flow.py` 和 `configs/mlp_flow_smoke.json`
+- MLP train MSE 改善 36%，但在小数据集上过拟合
 - 测试保持 43 个通过
 
 ## 正在进行

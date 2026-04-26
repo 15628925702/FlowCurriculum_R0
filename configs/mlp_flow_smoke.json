@@ -1,0 +1,13 @@
+{
+  "run_name": "mlp_flow_smoke",
+  "training_records_path": "runs/diverse_large/flow_training_records.jsonl",
+  "checkpoint_path": "runs/mlp_flow_smoke/mlp_flow_checkpoint.json",
+  "summary_path": "runs/mlp_flow_smoke/mlp_flow_training_summary.json",
+  "input_dim": 17,
+  "output_dim": 16,
+  "hidden_dims": [64, 64],
+  "epochs": 500,
+  "learning_rate": 0.001,
+  "l2": 0.01,
+  "eval_fraction": 0.2
+}
