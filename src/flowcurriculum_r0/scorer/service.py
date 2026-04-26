@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from flowcurriculum_r0.schemas import (
@@ -9,6 +10,7 @@ from flowcurriculum_r0.schemas import (
 )
 from flowcurriculum_r0.scorer.heuristic import score_blueprint
 from flowcurriculum_r0.scorer.linear_model import LinearDifficultyScorer
+from flowcurriculum_r0.scorer.mlp_model import MLPDifficultyScorer
 
 
 class ScorerService:
@@ -28,7 +30,14 @@ class HeuristicScorerService(ScorerService):
 
 class LearnedScorerService(ScorerService):
     def __init__(self, checkpoint_path: str | Path):
-        self.model = LinearDifficultyScorer.load(checkpoint_path)
+        checkpoint_data = json.loads(Path(checkpoint_path).read_text(encoding="utf-8"))
+        model_type = checkpoint_data.get("model_type", "linear_difficulty_scorer")
+        if model_type == "linear_difficulty_scorer":
+            self.model = LinearDifficultyScorer.load(checkpoint_path)
+        elif model_type == "mlp_difficulty_scorer":
+            self.model = MLPDifficultyScorer.load(checkpoint_path)
+        else:
+            raise ValueError(f"Unsupported model type: {model_type}")
 
     def score(self, blueprint: TaskBlueprint, state: SolverStateSummary) -> float:
         feature = DifficultyFeatureRecord(
