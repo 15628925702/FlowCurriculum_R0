@@ -1,0 +1,9 @@
+{
+  "buffer_path": "runs/verbalized_loop_smoke/buffer.jsonl",
+  "output_path": "runs/verbalized_loop_smoke/mlp_scorer_checkpoint.json",
+  "run_name": "mlp_scorer_smoke",
+  "hidden_dims": [32, 32],
+  "epochs": 300,
+  "learning_rate": 0.001,
+  "l2": 0.0001
+}

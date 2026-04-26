@@ -1,0 +1,6 @@
+{
+  "buffer_dir": "runs/verbalized_loop_smoke/buffer.jsonl",
+  "feature_output": "difficulty_features.jsonl",
+  "label_output": "difficulty_labels.jsonl",
+  "lookback_window": 1
+}
