@@ -4,13 +4,10 @@
 
 ### A 级
 
-- 考虑实现 OT pairing 或 bucket-wise OT（全局最优配对）
-- 增加更多 diversity 维度（menu size、constraint count 等）
-- 进一步配置化 synthetic solver 成功率和 error distribution
+- 验证 OT 和 extended diversity dimensions 在更大规模下的优势
 
 ### B 级
 
-- 补充 flow 模块诊断文档
 - 扩展 metadata 到独立 `run_metadata.json`
 - 增加 diversity_weight 的自适应调整
 
@@ -67,9 +64,16 @@
 
 下一组目标：
 
+1. 验证 OT 和 extended diversity dimensions 在更大规模下的优势
+2. 扩展 metadata 到独立 `run_metadata.json`
+3. 增加 diversity_weight 的自适应调整
+
+已完成的目标：
+
 1. OT pairing 或 bucket-wise OT 实现
 2. 更多 diversity 维度（menu size、constraint count）
 3. synthetic solver 成功率和 error distribution 配置化
+4. 补充 flow 模块诊断文档
 
 已完成的追溯性标准：
 

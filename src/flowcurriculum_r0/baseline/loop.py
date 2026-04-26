@@ -33,6 +33,8 @@ class BaselineGenerationConfig:
     ambiguity_every: int = DEFAULT_AMBIGUITY_EVERY
     variant_count: int = DEFAULT_VARIANT_COUNT
     random_seed: int | None = None
+    success_rate: float = 1.0
+    error_distribution: dict[str, float] | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "BaselineGenerationConfig":
@@ -60,6 +62,8 @@ class BaselineGenerationConfig:
             ambiguity_every=max(0, int(data.get("ambiguity_every", DEFAULT_AMBIGUITY_EVERY))),
             variant_count=max(1, int(data.get("variant_count", DEFAULT_VARIANT_COUNT))),
             random_seed=int(data["random_seed"]) if "random_seed" in data else None,
+            success_rate=max(0.0, min(1.0, float(data.get("success_rate", 1.0)))),
+            error_distribution=data.get("error_distribution"),
         )
 
 
@@ -73,7 +77,7 @@ def run_baseline_round(
     if config.random_seed is not None:
         random.seed(config.random_seed + round_id)
     tasks = [_make_task(round_id, idx, config) for idx in range(task_count)]
-    executions = [_solve_task(task) for task in tasks]
+    executions = [_solve_task(task, config) for task in tasks]
     return tasks, executions
 
 
@@ -243,10 +247,16 @@ def _apply_constraints(query: str, idx: int, config: BaselineGenerationConfig) -
     return query
 
 
-def _solve_task(task: TaskRecord) -> TaskExecutionRecord:
+def _solve_task(task: TaskRecord, config: BaselineGenerationConfig) -> TaskExecutionRecord:
+    import random
     call_depth = len(task.gold_calls)
-    success = _synthetic_success(task.spec.domain, task.round_id, call_depth, len(task.tool_menu))
-    error_type = _error_type(task, success)
+
+    if config.success_rate < 1.0:
+        success = random.random() < config.success_rate
+    else:
+        success = _synthetic_success(task.spec.domain, task.round_id, call_depth, len(task.tool_menu))
+
+    error_type = _error_type(task, success, config.error_distribution)
     return TaskExecutionRecord(
         task_id=task.task_id,
         round_id=task.round_id,
@@ -273,9 +283,17 @@ def _synthetic_success(domain: str, round_id: int, call_depth: int, menu_size: i
     return True
 
 
-def _error_type(task: TaskRecord, success: bool) -> ErrorType:
+def _error_type(task: TaskRecord, success: bool, error_distribution: dict[str, float] | None) -> ErrorType:
+    import random
     if success:
         return ErrorType.NONE
+
+    if error_distribution:
+        error_types = list(error_distribution.keys())
+        weights = list(error_distribution.values())
+        chosen = random.choices(error_types, weights=weights, k=1)[0]
+        return ErrorType[chosen.upper()]
+
     if len(task.tool_menu) > 4:
         return ErrorType.STRUCTURAL
     if "possibly ambiguous" in task.query:

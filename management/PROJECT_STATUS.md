@@ -158,16 +158,22 @@
 - 扩展维度后效果保持稳定 -0.042
 - 增加 EXP-0022 实验报告
 - 测试保持 43 个通过
+- 配置化 synthetic solver success_rate 和 error_distribution
+- 增加 `configs/configurable_solver_smoke.json`
+- 实际成功率 0.72（配置 0.7），error distribution 可配置
+- 增加 EXP-0023 实验报告
+- 测试保持 43 个通过
+- 补充 flow 模块诊断文档，记录 pairing/matching 策略和 diversity-aware 实现
 
 ## 正在进行
 
-- 扩展 diversity 维度已完成，在当前 smoke 规模下效果保持稳定
+- 无
 
 ## 下一步
 
-1. 考虑实现 OT pairing 或 bucket-wise OT
-2. 增加更多 diversity 维度（menu size、constraint count 等）
-3. 进一步配置化 synthetic solver 成功率和 error distribution
+1. 验证 OT 和 extended diversity dimensions 在更大规模下的优势
+2. 扩展 metadata 到独立 `run_metadata.json`
+3. 增加 diversity_weight 的自适应调整
 4. 再考虑 PyTorch MLP velocity field
 
 ## 当前判断

@@ -1,0 +1,21 @@
+{
+  "run_name": "configurable_solver_smoke",
+  "round_id": 1,
+  "rounds": 3,
+  "task_count": 12,
+  "buffer_dir": "data/buffers/configurable_solver_smoke",
+  "summary_path": "runs/configurable_solver_smoke/baseline_summary.json",
+  "reset_buffer": true,
+  "baseline_generation": {
+    "domains": ["travel", "finance", "calendar"],
+    "tool_names": ["search", "calculate", "lookup", "filter"],
+    "menu_size": 4,
+    "max_call_depth": 2,
+    "success_rate": 0.7,
+    "error_distribution": {
+      "grounding": 0.5,
+      "structural": 0.3,
+      "semantic": 0.2
+    }
+  }
+}

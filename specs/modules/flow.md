@@ -53,11 +53,29 @@
 
 ## 当前 pairing 策略
 
-当前实现为 `nearest_pairing`：
+当前实现支持三种 pairing 策略：
+
+### `nearest_pairing`（默认）
 
 - 对每个 source latent `z0`
 - 在 frontier pool 中找欧氏距离最近的 `z1`
 - 输出一条 `LatentPairRecord`
+
+### `diversity_aware_pairing`
+
+- 对每个 source latent `z0`
+- 在 frontier pool 中找 adjusted cost 最小的 `z1`
+- adjusted cost = euclidean distance + diversity penalty
+- diversity penalty 基于已匹配的 domain / call_depth / menu_size / constraint_count 计数
+- penalty 权重：domain=1.0, depth=0.5, menu=0.3, constraint=0.2
+- 可通过 `diversity_weight` 参数控制整体 penalty 强度
+
+### `ot_pairing`
+
+- 使用 scipy `linear_sum_assignment` 求解全局最优配对
+- 构造 cost matrix：`cost[i][j] = euclidean_distance(source[i], frontier[j])`
+- 支持 unbalanced case（padding 虚拟节点）
+- 输出全局最优 `LatentPairRecord` 列表
 
 ## 当前 flow training scaffold
 
@@ -115,6 +133,13 @@ target_velocity = W [z_u, u] + b
 5. 在 frontier pool 中选取与 guided latent 最近的 blueprint
 
 `integrate_flow_guided_latent` 可直接返回多步 latent path，当前用于 smoke 检查，不做 blueprint decode。
+
+### Matching 策略
+
+当前 flow-guided sampler 支持两种 matching 策略：
+
+- `matching_strategy="nearest"`（默认）：选择欧氏距离最近的 frontier blueprint
+- `matching_strategy="diversity_aware"`：选择 adjusted cost 最小的 frontier blueprint，adjusted cost 包含 diversity penalty（基于已匹配的 domain / call_depth / menu_size / constraint_count）
 
 ## 当前 sampler comparison scaffold
 
@@ -228,7 +253,7 @@ Scenario 可选 `expected_checkpoints`：
 
 ## 当前限制
 
-- 还不是 OT pairing
+- 当前支持 nearest / diversity_aware / OT pairing，但在当前 smoke 规模下 OT 与 diversity_aware greedy 效果相近
 - 还不是真正 conditional flow MLP
 - 还不是多步 ODE/SDE trajectory sampler
 - flow split 当前是 deterministic pair-level split，不是正式实验协议
@@ -239,11 +264,13 @@ Scenario 可选 `expected_checkpoints`：
 - `flow_guided_diversify_by` 是防止 domain collapse 的诊断性 guard，不能替代正式 diversity-aware flow 或 decoder
 - 当前 latent encoder 是 deterministic scaffold
 - 当前 learned scorer 仍是 smoke 级线性基线
+- diversity-aware matching 是关键瓶颈，pairing 策略影响相对较小
 
 ## 下一步
 
+- 验证 OT 和 extended diversity dimensions 在更大规模下的优势
 - 增加更严格的 flow eval protocol
 - 增加更丰富的 frontier pool 和 candidate diversity
 - 把 smoke protocol 扩展成多 split / 多 seed / richer checkpoint protocol
-- 增加更原则化的 diversity-aware matching 或 OT pairing
+- 增加 diversity_weight 的自适应调整
 - 后续可替换为 PyTorch MLP velocity field
