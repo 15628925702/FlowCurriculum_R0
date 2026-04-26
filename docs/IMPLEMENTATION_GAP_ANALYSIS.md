@@ -24,7 +24,7 @@
 | Phase 1 | 可控 Tool-R0 baseline、buffer、错误分类、blueprint | synthetic baseline 已跑通；还不是真实 Generator/Solver/Verifier；已配置化 solver success_rate 和 error_distribution | 60% |
 | Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；仍是线性 smoke，无 pass@K 多采样、无 ranking loss | 45% |
 | Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field 已有；无 conditional h_t | 75% |
-| Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；未接真实 Generator、Verifier、GRPO | 15% |
+| Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；未接真实 Generator、Verifier、GRPO | 20% |
 | Phase 5 | 主实验、消融、相图、论文图 | 只有 smoke reports；无正式 benchmark/ablation/phase portrait | 5% |
 | Phase 6 | 高阶扩展判断 | 未开始 | 0% |
 
@@ -37,6 +37,7 @@
 - source/frontier pools 可构造。
 - latent pairs 与 flow training records 可导出。
 - linear velocity field 可训练、保存、加载。
+- MLP velocity field 可训练，但在小数据集上过拟合。
 - flow-guided sampler 可加载 checkpoint 并多步 latent integration。
 - flow diagnostics 可输出 train/eval/all metrics 和 trajectory JSONL。
 - `frontier_replay` 与 `flow_guided` 可同链路比较。
@@ -51,6 +52,7 @@
 - 支持两种 matching 策略：nearest、diversity_aware。
 - diversity penalty 已扩展到 4 个维度：domain、call_depth、menu_size、constraint_count。
 - synthetic solver 可配置 success_rate 和 error_distribution。
+- blueprint verbalization 可将 TaskBlueprint 转换为自然语言任务描述。
 
 ## 主要缺口
 
@@ -59,7 +61,7 @@
 - blueprint encoder 仍是 deterministic numeric/hash encoder，不是混合 embedding + MLP。
 - flow model 是标准库线性速度场，不是 `v_theta(z, u, h_t)` conditional residual MLP。
 - flow sampling 仍是 nearest frontier candidate matching，不是 blueprint latent decoder。
-- verbalizer 只是 summary prompt，没有 Generator bridge、control tokens 或 soft prompts。
+- verbalizer 已实现 blueprint-to-prompt 转换，但没有 Generator bridge、control tokens 或 soft prompts。
 - eval protocol 仍是 smoke protocol，没有正式 benchmark、消融、saturation delay、learning gain efficiency。
 - OT pairing 和 diversity-aware matching 已实现，但在当前 smoke 规模下优势不明显，需要更大规模验证。
 

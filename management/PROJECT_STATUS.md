@@ -174,10 +174,15 @@
 - 增加 `scripts/train_mlp_flow.py` 和 `configs/mlp_flow_smoke.json`
 - MLP train MSE 改善 36%，但在小数据集上过拟合
 - 测试保持 43 个通过
+- 实现 Phase 4 Generator verbalization
+- 增加 `verbalizer.blueprint_prompt` 模块
+- 增加 `verbalize_blueprint()` 和 `create_task_prompt()`
+- 增加 3 个 verbalizer 单元测试
+- 测试扩展到 46 个
 
 ## 正在进行
 
-- 无
+- Phase 4 Generator verbalization 与 Tool-R0 集成
 
 ## 下一步
 
@@ -197,7 +202,7 @@
 
 ## 验证结果
 
-- `pytest -q`：43 passed
+- `pytest -q`：46 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
