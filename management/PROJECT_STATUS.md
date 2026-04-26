@@ -164,6 +164,12 @@
 - 增加 EXP-0023 实验报告
 - 测试保持 43 个通过
 - 补充 flow 模块诊断文档，记录 pairing/matching 策略和 diversity-aware 实现
+- 增加大规模 pairing 对比实验（EXP-0024）
+- 验证 OT pairing 在大规模下显著优于 diversity-aware（coverage entropy delta 改善 98.3%）
+- 增加 `configs/diverse_training_pipeline_large.json` 和 `configs/diverse_training_pipeline_large_ot.json`
+- 增加 `configs/flow_eval_protocol_large_scale.json`
+- flow sampler 支持 `matching_strategy="nearest"`
+- 测试保持 43 个通过
 
 ## 正在进行
 

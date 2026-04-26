@@ -69,7 +69,7 @@ def sample_flow_guided_blueprints(
         return []
     if diversify_by not in {None, "domain"}:
         raise ValueError(f"Unsupported flow-guided diversify_by: {diversify_by}")
-    if matching_strategy not in {"greedy", "diversity_aware"}:
+    if matching_strategy not in {"greedy", "diversity_aware", "nearest"}:
         raise ValueError(f"Unsupported matching_strategy: {matching_strategy}")
 
     samples = []
@@ -100,6 +100,26 @@ def sample_flow_guided_blueprints(
             matched_depths[matched.call_depth] = matched_depths.get(matched.call_depth, 0) + 1
             matched_domains[f"menu_{matched.menu_size}"] = matched_domains.get(f"menu_{matched.menu_size}", 0) + 1
             matched_domains[f"constraint_{matched.constraint_count}"] = matched_domains.get(f"constraint_{matched.constraint_count}", 0) + 1
+            samples.append(
+                replace(
+                    matched,
+                    task_id=f"flow-guided-r{round_id}-{idx:04d}",
+                    round_id=round_id,
+                )
+            )
+    elif matching_strategy == "nearest":
+        for idx, (source_blueprint, _) in enumerate(islice(cycle(source_pool), count)):
+            guided_latent = _integrate_guided_latent(
+                source_blueprint,
+                velocity_field,
+                encoder,
+                step_size,
+                integration_steps,
+            )[-1]
+            matched = min(
+                frontier_candidates,
+                key=lambda item: _latent_distance(guided_latent, item[1]),
+            )[0]
             samples.append(
                 replace(
                     matched,

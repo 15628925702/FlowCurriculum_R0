@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching，以及 OT pairing。
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching、OT pairing、extended diversity dimensions、configurable solver，以及大规模 pairing 对比实验。
 
 ## 登记格式
 
@@ -35,3 +35,4 @@
 | EXP-0021 | 2026-04-26 | OT pairing | `configs/flow_eval_protocol_ot.json` | OT pairing + diversity-aware matching 达到 -0.042，与 diversity-aware pairing 相同；matching strategy 是关键瓶颈 | `experiments/reports/EXP-0021_ot_pairing.md` |
 | EXP-0022 | 2026-04-26 | extended diversity dimensions | `configs/flow_eval_protocol_diversity_aware.json` | 扩展 diversity 维度到 menu_size 和 constraint_count，效果保持稳定 -0.042 | `experiments/reports/EXP-0022_extended_diversity_dimensions.md` |
 | EXP-0023 | 2026-04-26 | configurable solver | `configs/configurable_solver_smoke.json` | 配置化 success_rate 和 error_distribution，实际成功率 0.72（配置 0.7） | `experiments/reports/EXP-0023_configurable_solver.md` |
+| EXP-0024 | 2026-04-26 | large scale pairing comparison | `configs/flow_eval_protocol_large_scale.json` | OT pairing 在大规模下显著优于 diversity-aware 和 nearest，coverage entropy delta 改善 98.3% | `experiments/reports/EXP-0024_large_scale_pairing_comparison.md` |
