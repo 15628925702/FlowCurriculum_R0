@@ -13,6 +13,7 @@ class LinearVelocityField:
     bias: list[float]
     input_dim: int
     output_dim: int
+    checkpoint_metadata: dict | None = None
 
     @classmethod
     def fit(
@@ -72,6 +73,7 @@ class LinearVelocityField:
             "bias": self.bias,
             "input_dim": self.input_dim,
             "output_dim": self.output_dim,
+            "checkpoint_metadata": self.checkpoint_metadata,
         }
 
     @classmethod
@@ -84,6 +86,7 @@ class LinearVelocityField:
             bias=[float(v) for v in data["bias"]],
             input_dim=int(data["input_dim"]),
             output_dim=int(data["output_dim"]),
+            checkpoint_metadata=data.get("checkpoint_metadata"),
         )
 
 

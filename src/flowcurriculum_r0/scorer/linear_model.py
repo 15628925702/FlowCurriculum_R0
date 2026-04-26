@@ -13,6 +13,7 @@ class LinearDifficultyScorer:
     vectorizer: FeatureVectorizer
     weights: list[float]
     bias: float
+    checkpoint_metadata: dict | None = None
 
     @classmethod
     def fit(
@@ -63,6 +64,7 @@ class LinearDifficultyScorer:
             "feature_names": self.vectorizer.feature_names(),
             "weights": self.weights,
             "bias": self.bias,
+            "checkpoint_metadata": self.checkpoint_metadata,
         }
 
     def save(self, path: str | Path) -> None:
@@ -76,6 +78,7 @@ class LinearDifficultyScorer:
             vectorizer=FeatureVectorizer.from_dict(data["vectorizer"]),
             weights=[float(item) for item in data["weights"]],
             bias=float(data["bias"]),
+            checkpoint_metadata=data.get("checkpoint_metadata"),
         )
 
     @classmethod

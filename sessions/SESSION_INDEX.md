@@ -18,3 +18,12 @@
 - 2026-04-26：Phase 3 flow diagnostics scaffold
 - 2026-04-26：Phase 3 sampler comparison scaffold
 - 2026-04-26：Phase 3 run metadata scaffold
+- 2026-04-26：Phase 3 candidate diversity scaffold
+- 2026-04-26：Phase 3 flow eval protocol scaffold
+- 2026-04-26：Phase 3 diverse retraining and diversity guard
+- 2026-04-26：Phase 3 thresholded eval protocol
+- 2026-04-26：Phase 3 multisplit eval protocol
+- 2026-04-26：Phase 3 checkpoint compatibility
+- 2026-04-26：Phase 3 checkpoint metadata fingerprint
+- 2026-04-26：Phase 3 checkpoint guardrail failure
+- 2026-04-26：Phase 3 checkpoint metadata guardrail boundary

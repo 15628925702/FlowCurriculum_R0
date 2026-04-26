@@ -4,14 +4,14 @@
 
 ### A 级
 
-- 增加更严格的 flow eval protocol
-- 增加更丰富的 frontier pool 和 candidate diversity
-- 给 baseline 领域/工具菜单做配置化
+- 设计更原则化的 diversity-aware matching 或 OT pairing
+- 增加真正 seed 维度，而不只是 deterministic config sweep
+- 扩展 protocol 对 metadata mismatch / fingerprint mismatch 的更细 failure case
 
 ### B 级
 
 - 补充 flow 模块诊断文档
-- 增加 sampler comparison 差异解释字段
+- 进一步配置化 synthetic solver 成功率和 error distribution
 - 扩展 metadata 到独立 `run_metadata.json`
 
 ### C 级
@@ -52,9 +52,17 @@
 
 下一组完成标准：
 
-1. flow eval protocol 不只依赖 smoke split
-2. frontier pool 至少能产生跨 domain / difficulty 的 candidate diversity
-3. baseline 任务生成能通过配置扩大 domain / tool menu / difficulty 分布
+1. flow eval protocol 不只依赖单次 smoke split：已初步完成
+2. frontier pool 至少能产生跨 domain / difficulty 的 candidate diversity：已初步完成
+3. baseline 任务生成能通过配置扩大 domain / tool menu / difficulty 分布：已初步完成
+4. sampler comparison 能解释 replay 与 flow-guided 差异来源：已初步完成
+5. richer distribution 下有匹配的 scorer/flow checkpoint：已初步完成
+6. sampler-level diversity guard 能缓解 flow-guided collapse：已初步完成
+7. protocol 有明确验收阈值和 pass/fail 字段：已初步完成
+8. protocol 覆盖 deterministic multisplit scenarios：已初步完成
+9. protocol 支持 checkpoint compatibility：已初步完成
+10. checkpoint metadata / fingerprint：已完成
+11. protocol 覆盖真正 seed 维度
 
 已完成的追溯性标准：
 

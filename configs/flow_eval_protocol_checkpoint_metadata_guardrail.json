@@ -1,0 +1,27 @@
+{
+  "protocol_name": "flow_eval_protocol_checkpoint_metadata_guardrail",
+  "summary_path": "runs/flow_eval_protocol_checkpoint_metadata_guardrail/flow_eval_protocol_summary.json",
+  "scenarios": [
+    {
+      "name": "diverse_retrained_expected_smoke_metadata_guardrail",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "require_checkpoint_compatibility": true,
+        "require_checkpoint_metadata_mode": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json"
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_checkpoint_metadata_guardrail",
+        "buffer_dir": "data/buffers/flow_eval_protocol_checkpoint_metadata_guardrail",
+        "summary_path": "runs/flow_eval_protocol_checkpoint_metadata_guardrail/retrained_diverse_sampler_comparison_summary.json",
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "reset_buffer": true
+      }
+    }
+  ]
+}

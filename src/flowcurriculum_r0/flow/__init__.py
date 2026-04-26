@@ -3,6 +3,20 @@ from flowcurriculum_r0.flow.diagnostics import (
     flow_diagnostics,
     split_flow_records_by_pair,
 )
+from flowcurriculum_r0.flow.data_export import export_flow_pairs, export_flow_training_records
+from flowcurriculum_r0.flow.eval_protocol import (
+    aggregate_protocol_results,
+    assess_protocol_results,
+    evaluate_checkpoint_compatibility,
+    evaluate_scenario_criteria,
+    expand_protocol_scenarios,
+    run_flow_eval_protocol,
+)
+from flowcurriculum_r0.flow.comparison import (
+    pool_diversity,
+    run_sampler_comparison,
+    sampler_summary,
+)
 from flowcurriculum_r0.flow.linear_velocity import LinearVelocityField, flow_mse
 from flowcurriculum_r0.flow.pairing import euclidean_distance, nearest_pairing
 from flowcurriculum_r0.flow.pool_builder import build_frontier_pool, build_source_pool
@@ -13,20 +27,33 @@ from flowcurriculum_r0.flow.sampler import (
     trajectory_diagnostics,
 )
 from flowcurriculum_r0.flow.training_data import build_flow_training_records
+from flowcurriculum_r0.flow.training import train_linear_flow
 
 __all__ = [
     "build_frontier_pool",
     "build_source_pool",
     "build_flow_training_records",
     "build_flow_trajectory_records",
+    "aggregate_protocol_results",
+    "assess_protocol_results",
     "euclidean_distance",
+    "evaluate_scenario_criteria",
+    "evaluate_checkpoint_compatibility",
+    "expand_protocol_scenarios",
+    "export_flow_pairs",
+    "export_flow_training_records",
     "flow_diagnostics",
     "flow_mse",
     "integrate_flow_guided_latent",
     "LinearVelocityField",
     "nearest_pairing",
+    "pool_diversity",
+    "run_sampler_comparison",
+    "run_flow_eval_protocol",
     "sample_flow_guided_blueprints",
     "sample_frontier_blueprints",
+    "sampler_summary",
     "split_flow_records_by_pair",
     "trajectory_diagnostics",
+    "train_linear_flow",
 ]

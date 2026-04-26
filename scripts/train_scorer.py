@@ -5,14 +5,8 @@ import argparse
 import json
 
 from flowcurriculum_r0.common.config import load_config, project_root
-from flowcurriculum_r0.common.jsonl import read_jsonl
 from flowcurriculum_r0.common.run_metadata import attach_run_metadata
-from flowcurriculum_r0.schemas import DifficultyFeatureRecord, DifficultyLabelRecord
-from flowcurriculum_r0.scorer import (
-    LinearDifficultyScorer,
-    evaluate_predictions,
-    split_features_and_labels_by_round,
-)
+from flowcurriculum_r0.scorer import train_linear_scorer
 
 
 def main() -> None:
@@ -23,51 +17,8 @@ def main() -> None:
     root = project_root()
     config_path = root / args.config
     config = load_config(config_path)
-    features = [
-        DifficultyFeatureRecord.from_dict(row)
-        for row in read_jsonl(root / config["features_path"])
-    ]
-    labels = [
-        DifficultyLabelRecord.from_dict(row)
-        for row in read_jsonl(root / config["labels_path"])
-    ]
-    train_features, train_labels, eval_features, eval_labels = split_features_and_labels_by_round(
-        features,
-        labels,
-        eval_round=config.get("eval_round"),
-    )
-    scorer = LinearDifficultyScorer.fit(
-        train_features,
-        train_labels,
-        epochs=int(config.get("epochs", 200)),
-        learning_rate=float(config.get("learning_rate", 0.05)),
-        l2=float(config.get("l2", 0.001)),
-    )
-    train_metrics = evaluate_predictions(
-        train_features,
-        train_labels,
-        scorer.predict_many(train_features),
-    )
-    eval_metrics = evaluate_predictions(
-        eval_features,
-        eval_labels,
-        scorer.predict_many(eval_features),
-    )
-
-    checkpoint_path = root / config["checkpoint_path"]
-    scorer.save(checkpoint_path)
     result = attach_run_metadata(
-        {
-            "checkpoint_path": str(checkpoint_path.relative_to(root)),
-            "features": len(features),
-            "labels": len(labels),
-            "train_features": len(train_features),
-            "train_labels": len(train_labels),
-            "eval_features": len(eval_features),
-            "eval_labels": len(eval_labels),
-            "train_metrics": train_metrics,
-            "eval_metrics": eval_metrics,
-        },
+        train_linear_scorer(config, root),
         root,
         args.config,
         config,

@@ -1,0 +1,30 @@
+{
+  "run_name": "sampler_compare_diverse",
+  "round_id": 1,
+  "rounds": 4,
+  "task_count": 18,
+  "sample_count": 8,
+  "latent_dim": 16,
+  "source_quantile": 0.45,
+  "frontier_quantile": 0.45,
+  "frontier_threshold": 0.0,
+  "buffer_dir": "data/buffers/sampler_compare_diverse",
+  "scorer_type": "learned",
+  "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
+  "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json",
+  "flow_step_size": 0.75,
+  "flow_integration_steps": 4,
+  "frontier_replay_diversify_by": "domain",
+  "summary_path": "runs/sampler_compare_diverse/sampler_comparison_summary.json",
+  "reset_buffer": true,
+  "baseline_generation": {
+    "domains": ["travel", "finance", "calendar", "shopping", "logistics", "research"],
+    "tool_names": ["search", "calculate", "lookup", "filter", "rank", "summarize"],
+    "menu_size": 5,
+    "max_call_depth": 3,
+    "multi_call_every": 3,
+    "constraint_density": 1.5,
+    "ambiguity_every": 4,
+    "variant_count": 3
+  }
+}

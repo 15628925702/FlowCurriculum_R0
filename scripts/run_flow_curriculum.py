@@ -44,7 +44,11 @@ def main() -> None:
     rounds = int(config.get("rounds", 1))
     for offset in range(rounds):
         current_round = round_id + offset
-        tasks, executions = run_baseline_round(current_round, int(config["task_count"]))
+        tasks, executions = run_baseline_round(
+            current_round,
+            int(config["task_count"]),
+            generation_config=config.get("baseline_generation"),
+        )
         blueprints = [extract_blueprint(task) for task in tasks]
         buffer.append_tasks(tasks)
         buffer.append_executions(executions)
@@ -73,12 +77,14 @@ def main() -> None:
             round_id=round_id + 1,
             step_size=float(config.get("flow_step_size", 0.5)),
             integration_steps=int(config.get("flow_integration_steps", 1)),
+            diversify_by=config.get("flow_guided_diversify_by"),
         )
     else:
         samples = sample_frontier_blueprints(
             frontier_pool,
             count=int(config["sample_count"]),
             round_id=round_id + 1,
+            diversify_by=config.get("frontier_replay_diversify_by"),
         )
     prompts = [blueprint_to_summary_prompt(sample) for sample in samples]
     encoder = BlueprintEncoder(latent_dim=int(config["latent_dim"]))

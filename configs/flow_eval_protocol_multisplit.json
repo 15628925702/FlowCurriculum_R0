@@ -1,0 +1,64 @@
+{
+  "protocol_name": "flow_eval_protocol_multisplit",
+  "summary_path": "runs/flow_eval_protocol_multisplit/flow_eval_protocol_summary.json",
+  "scenarios": [
+    {
+      "name": "guarded_diverse",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "min_coverage_entropy_delta": 0.0,
+        "require_primary_difference_not_same_bucket": true,
+        "require_checkpoint_compatibility": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json"
+      },
+      "overrides": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "flow_guided_diversify_by": "domain",
+        "reset_buffer": true
+      },
+      "sweeps": [
+        {
+          "name": "round1_n8",
+          "overrides": {
+            "round_id": 1,
+            "rounds": 4,
+            "sample_count": 8,
+            "run_name": "flow_eval_multisplit_round1_n8",
+            "buffer_dir": "data/buffers/flow_eval_multisplit_round1_n8",
+            "summary_path": "runs/flow_eval_protocol_multisplit/round1_n8_sampler_comparison_summary.json"
+          }
+        },
+        {
+          "name": "round2_n8",
+          "overrides": {
+            "round_id": 2,
+            "rounds": 4,
+            "sample_count": 8,
+            "run_name": "flow_eval_multisplit_round2_n8",
+            "buffer_dir": "data/buffers/flow_eval_multisplit_round2_n8",
+            "summary_path": "runs/flow_eval_protocol_multisplit/round2_n8_sampler_comparison_summary.json"
+          }
+        },
+        {
+          "name": "round1_n12",
+          "criteria": {
+            "require_primary_difference_not_same_bucket": false
+          },
+          "overrides": {
+            "round_id": 1,
+            "rounds": 4,
+            "sample_count": 12,
+            "run_name": "flow_eval_multisplit_round1_n12",
+            "buffer_dir": "data/buffers/flow_eval_multisplit_round1_n12",
+            "summary_path": "runs/flow_eval_protocol_multisplit/round1_n12_sampler_comparison_summary.json"
+          }
+        }
+      ]
+    }
+  ]
+}

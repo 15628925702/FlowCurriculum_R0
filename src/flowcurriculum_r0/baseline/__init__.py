@@ -1,3 +1,3 @@
-from flowcurriculum_r0.baseline.loop import run_baseline_round
+from flowcurriculum_r0.baseline.loop import BaselineGenerationConfig, run_baseline_round
 
-__all__ = ["run_baseline_round"]
+__all__ = ["BaselineGenerationConfig", "run_baseline_round"]

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import defaultdict
 from dataclasses import replace
 from itertools import cycle, islice
 
@@ -9,14 +10,18 @@ from flowcurriculum_r0.schemas import FlowTrainingRecord, TaskBlueprint
 
 
 def sample_frontier_blueprints(
-    frontier_pool: list[tuple[TaskBlueprint, float]], count: int, round_id: int
+    frontier_pool: list[tuple[TaskBlueprint, float]],
+    count: int,
+    round_id: int,
+    diversify_by: str | None = None,
 ) -> list[TaskBlueprint]:
     """Return deterministic frontier blueprint samples for the scaffold version."""
 
     if not frontier_pool or count <= 0:
         return []
+    ordered_pool = _diversify_pool(frontier_pool, diversify_by)
     samples = []
-    for idx, (blueprint, _) in enumerate(islice(cycle(frontier_pool), count)):
+    for idx, (blueprint, _) in enumerate(islice(cycle(ordered_pool), count)):
         samples.append(
             replace(
                 blueprint,
@@ -27,6 +32,27 @@ def sample_frontier_blueprints(
     return samples
 
 
+def _diversify_pool(
+    frontier_pool: list[tuple[TaskBlueprint, float]],
+    diversify_by: str | None,
+) -> list[tuple[TaskBlueprint, float]]:
+    if not diversify_by:
+        return frontier_pool
+    if diversify_by != "domain":
+        raise ValueError(f"Unsupported frontier replay diversify_by: {diversify_by}")
+    buckets: dict[str, list[tuple[TaskBlueprint, float]]] = defaultdict(list)
+    for item in frontier_pool:
+        buckets[item[0].domain].append(item)
+    ordered = []
+    domain_cycle = sorted(buckets)
+    max_bucket_size = max(len(items) for items in buckets.values())
+    for idx in range(max_bucket_size):
+        for domain in domain_cycle:
+            if idx < len(buckets[domain]):
+                ordered.append(buckets[domain][idx])
+    return ordered
+
+
 def sample_flow_guided_blueprints(
     source_pool: list[tuple[TaskBlueprint, float]],
     frontier_pool: list[tuple[TaskBlueprint, float]],
@@ -35,15 +61,19 @@ def sample_flow_guided_blueprints(
     round_id: int,
     step_size: float = 0.5,
     integration_steps: int = 1,
+    diversify_by: str | None = None,
 ) -> list[TaskBlueprint]:
     if not source_pool or not frontier_pool or count <= 0:
         return []
+    if diversify_by not in {None, "domain"}:
+        raise ValueError(f"Unsupported flow-guided diversify_by: {diversify_by}")
 
     samples = []
     encoder = BlueprintEncoder(latent_dim=velocity_field.output_dim)
     frontier_candidates = [
         (blueprint, encoder.encode(blueprint)) for blueprint, _ in frontier_pool
     ]
+    used_domains: set[str] = set()
     for idx, (source_blueprint, _) in enumerate(islice(cycle(source_pool), count)):
         guided_latent = _integrate_guided_latent(
             source_blueprint,
@@ -52,10 +82,13 @@ def sample_flow_guided_blueprints(
             step_size,
             integration_steps,
         )[-1]
-        matched = min(
+        matched = _match_frontier_candidate(
+            guided_latent,
             frontier_candidates,
-            key=lambda candidate: _latent_distance(guided_latent, candidate[1]),
+            used_domains,
+            diversify_by,
         )[0]
+        used_domains.add(matched.domain)
         samples.append(
             replace(
                 matched,
@@ -64,6 +97,27 @@ def sample_flow_guided_blueprints(
             )
         )
     return samples
+
+
+def _match_frontier_candidate(
+    guided_latent: list[float],
+    frontier_candidates: list[tuple[TaskBlueprint, list[float]]],
+    used_domains: set[str],
+    diversify_by: str | None,
+) -> tuple[TaskBlueprint, list[float]]:
+    candidates = frontier_candidates
+    if diversify_by == "domain":
+        fresh_domain_candidates = [
+            candidate for candidate in frontier_candidates if candidate[0].domain not in used_domains
+        ]
+        if fresh_domain_candidates:
+            candidates = fresh_domain_candidates
+        elif len(used_domains) >= len({candidate[0].domain for candidate in frontier_candidates}):
+            used_domains.clear()
+    return min(
+        candidates,
+        key=lambda candidate: _latent_distance(guided_latent, candidate[1]),
+    )
 
 
 def integrate_flow_guided_latent(

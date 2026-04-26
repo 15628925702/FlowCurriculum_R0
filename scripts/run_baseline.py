@@ -33,6 +33,7 @@ def main() -> None:
         tasks, executions = run_baseline_round(
             round_id=round_id,
             task_count=int(config["task_count"]),
+            generation_config=config.get("baseline_generation"),
         )
         blueprints = [extract_blueprint(task) for task in tasks]
         state = build_solver_state_summary(round_id, tasks, executions)

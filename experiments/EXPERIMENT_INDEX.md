@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke，以及 run metadata smoke。
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke，以及 checkpoint metadata guardrail boundary smoke。
 
 ## 登记格式
 
@@ -21,3 +21,11 @@
 | EXP-0007 | 2026-04-26 | flow diagnostics smoke | `configs/flow_train_smoke.json` | flow trainer 可输出 train/eval diagnostics，trajectory 可导出为 JSONL | `experiments/reports/EXP-0007_flow_diagnostics_smoke.md` |
 | EXP-0008 | 2026-04-26 | sampler comparison smoke | `configs/sampler_compare_smoke.json` | 多步 flow-guided sampler 与 frontier replay 可在同一链路下对比，当前 smoke 指标相同 | `experiments/reports/EXP-0008_sampler_comparison_smoke.md` |
 | EXP-0009 | 2026-04-26 | run metadata smoke | 多配置 | 关键 run summary 已包含 config、git commit、dirty 状态和 command metadata | `experiments/reports/EXP-0009_run_metadata_smoke.md` |
+| EXP-0010 | 2026-04-26 | diverse sampler comparison smoke | `configs/sampler_compare_diverse.json` | richer synthetic config 产生跨 domain/depth frontier pool，comparison 可解释 replay 与 flow-guided 的 domain/depth 差异 | `experiments/reports/EXP-0010_diverse_sampler_comparison.md` |
+| EXP-0011 | 2026-04-26 | flow eval protocol smoke | `configs/flow_eval_protocol_smoke.json` | protocol 聚合 base/diverse scenarios，并标记低多样性与 flow entropy drop 风险 | `experiments/reports/EXP-0011_flow_eval_protocol_smoke.md` |
+| EXP-0012 | 2026-04-26 | diverse retraining and flow diversity guard | `configs/diverse_training_pipeline.json`, `configs/flow_eval_protocol_smoke.json` | diverse checkpoint 可训练，domain diversity guard 消除了 retrained scenario 的 coverage entropy drop | `experiments/reports/EXP-0012_diverse_retraining_diversity_guard.md` |
+| EXP-0013 | 2026-04-26 | thresholded flow eval protocol | `configs/flow_eval_protocol_smoke.json` | protocol 支持 scenario criteria、顶层 passed 和 violations，当前 smoke protocol 通过 | `experiments/reports/EXP-0013_thresholded_flow_eval_protocol.md` |
+| EXP-0014 | 2026-04-26 | multisplit flow eval protocol | `configs/flow_eval_protocol_multisplit.json` | scenario sweeps 展开 3 个 guarded diverse variants，protocol 通过并保留 same-bucket 诊断 flag | `experiments/reports/EXP-0014_multisplit_flow_eval_protocol.md` |
+| EXP-0015 | 2026-04-26 | checkpoint compatibility protocol | `configs/flow_eval_protocol_smoke.json`, `configs/flow_eval_protocol_multisplit.json` | protocol 可优先校验 checkpoint 内部 metadata / fingerprint，并在缺失 metadata 时回退到路径检查 | `experiments/reports/EXP-0015_checkpoint_compatibility_protocol.md` |
+| EXP-0016 | 2026-04-26 | checkpoint guardrail failure | `configs/flow_eval_protocol_checkpoint_guardrail.json` | protocol 可在 expected checkpoint 与 actual checkpoint 错配时稳定失败，并输出 mismatch 诊断 | `experiments/reports/EXP-0016_checkpoint_guardrail_failure.md` |
+| EXP-0017 | 2026-04-26 | checkpoint metadata guardrail boundary | `configs/flow_eval_protocol_checkpoint_metadata_guardrail.json` | 当 expected checkpoint 缺 metadata 时，protocol 会回退到路径模式，并对部分匹配/部分错配给出清晰诊断 | `experiments/reports/EXP-0017_checkpoint_metadata_guardrail_boundary.md` |

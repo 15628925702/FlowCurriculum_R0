@@ -6,6 +6,8 @@
 
 这份文档必须和 `src/flowcurriculum_r0/schemas/` 保持一致。新增字段时，先改 schema，再改这里。
 
+说明：scorer / flow checkpoint 内部的 `checkpoint_metadata` 属于 artifact-level provenance schema，不属于 `src/flowcurriculum_r0/schemas/` 下的 JSONL record schema，因此在本文件中只做说明，不单独建 dataclass。
+
 ---
 
 ## 1. TaskRecord
@@ -47,6 +49,8 @@
 | `context_type` | `str` | 否 | 上下文类型，默认 `synthetic` |
 | `source` | `str` | 否 | 规格来源 |
 | `metadata` | `dict[str, Any]` | 否 | 扩展信息 |
+
+当前 synthetic baseline 会在 `metadata.generation` 中记录部分生成配置快照，例如 `menu_size`、`max_call_depth` 和 `constraint_density`；这些字段只作为配置追溯信息，不改变 `TaskSpec` schema。
 
 ## 5. TaskExecutionRecord
 

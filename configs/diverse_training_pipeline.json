@@ -1,0 +1,58 @@
+{
+  "run_name": "diverse_training",
+  "summary_path": "runs/diverse_training/diverse_training_summary.json",
+  "baseline": {
+    "run_name": "diverse_training",
+    "round_id": 1,
+    "rounds": 4,
+    "task_count": 18,
+    "buffer_dir": "data/buffers/diverse_training",
+    "reset_buffer": true,
+    "baseline_generation": {
+      "domains": ["travel", "finance", "calendar", "shopping", "logistics", "research"],
+      "tool_names": ["search", "calculate", "lookup", "filter", "rank", "summarize"],
+      "menu_size": 5,
+      "max_call_depth": 3,
+      "multi_call_every": 3,
+      "constraint_density": 1.5,
+      "ambiguity_every": 4,
+      "variant_count": 3
+    }
+  },
+  "scorer": {
+    "run_name": "diverse_training",
+    "buffer_dir": "data/buffers/diverse_training",
+    "features_path": "runs/diverse_training/difficulty_features.jsonl",
+    "labels_path": "runs/diverse_training/difficulty_labels.jsonl",
+    "checkpoint_path": "artifacts/scorer/diverse_linear_scorer.json",
+    "eval_round": 3,
+    "epochs": 250,
+    "learning_rate": 0.05,
+    "l2": 0.001
+  },
+  "flow_pairs": {
+    "run_name": "diverse_training",
+    "buffer_dir": "data/buffers/diverse_training",
+    "round_id": 3,
+    "latent_dim": 16,
+    "source_quantile": 0.45,
+    "frontier_quantile": 0.45,
+    "scorer_type": "learned",
+    "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+    "pairs_path": "runs/diverse_training/latent_pairs.jsonl",
+    "summary_path": "runs/diverse_training/flow_pair_summary.json"
+  },
+  "flow_train": {
+    "run_name": "diverse_training",
+    "buffer_dir": "data/buffers/diverse_training",
+    "pairs_path": "runs/diverse_training/latent_pairs.jsonl",
+    "training_records_path": "runs/diverse_training/flow_training_records.jsonl",
+    "checkpoint_path": "artifacts/flow/diverse_linear_velocity.json",
+    "summary_path": "runs/diverse_training/flow_train_summary.json",
+    "steps_per_pair": 4,
+    "eval_pair_fraction": 0.34,
+    "epochs": 500,
+    "learning_rate": 0.0001,
+    "l2": 0.01
+  }
+}

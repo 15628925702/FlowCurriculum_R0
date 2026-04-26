@@ -1,0 +1,75 @@
+{
+  "protocol_name": "flow_eval_protocol_smoke",
+  "summary_path": "runs/flow_eval_protocol_smoke/flow_eval_protocol_summary.json",
+  "scenarios": [
+    {
+      "name": "base_smoke",
+      "config": "configs/sampler_compare_smoke.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 0.0
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_smoke_base",
+        "buffer_dir": "data/buffers/flow_eval_protocol_smoke_base",
+        "summary_path": "runs/flow_eval_protocol_smoke/base_sampler_comparison_summary.json",
+        "reset_buffer": true
+      }
+    },
+    {
+      "name": "diverse_smoke",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_smoke_diverse",
+        "buffer_dir": "data/buffers/flow_eval_protocol_smoke_diverse",
+        "summary_path": "runs/flow_eval_protocol_smoke/diverse_sampler_comparison_summary.json",
+        "reset_buffer": true
+      }
+    },
+    {
+      "name": "diverse_retrained",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "require_checkpoint_compatibility": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json"
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_retrained_diverse",
+        "buffer_dir": "data/buffers/flow_eval_protocol_retrained_diverse",
+        "summary_path": "runs/flow_eval_protocol_smoke/retrained_diverse_sampler_comparison_summary.json",
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "reset_buffer": true
+      }
+    },
+    {
+      "name": "diverse_retrained_diverse_flow",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "min_coverage_entropy_delta": 0.0,
+        "require_primary_difference_not_same_bucket": true,
+        "require_checkpoint_compatibility": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json"
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_retrained_diverse_flow",
+        "buffer_dir": "data/buffers/flow_eval_protocol_retrained_diverse_flow",
+        "summary_path": "runs/flow_eval_protocol_smoke/retrained_diverse_flow_sampler_comparison_summary.json",
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "flow_guided_diversify_by": "domain",
+        "reset_buffer": true
+      }
+    }
+  ]
+}

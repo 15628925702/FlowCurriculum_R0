@@ -4,14 +4,14 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold、flow-guided sampler scaffold、flow diagnostics scaffold、sampler comparison scaffold，以及 run metadata scaffold。当前下一步是更严格的 flow eval protocol 和 frontier diversity。
+项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold、flow-guided sampler scaffold、flow diagnostics scaffold、sampler comparison scaffold、run metadata scaffold、candidate diversity scaffold、flow eval protocol scaffold、diversity-aware sampler scaffold、thresholded eval protocol scaffold、multisplit eval protocol scaffold，以及 checkpoint metadata-aware eval protocol scaffold。当前已经补了 checkpoint guardrail failure smoke；下一步是更原则化 matching、更细 metadata/fingerprint mismatch case 和真正 seed 维度。
 
 ## 现在最重要的事情
 
-1. 增加更严格的 flow eval protocol
-2. 增加更丰富的 frontier pool 和 candidate diversity
-3. 给 baseline 领域/工具菜单做配置化
-4. 增加 sampler comparison 差异解释字段
+1. 设计更原则化的 diversity-aware matching 或 OT pairing
+2. 增加真正 seed 维度，而不只是 deterministic config sweep
+3. 扩展 protocol 对 metadata mismatch / fingerprint mismatch 的更细 failure case
+4. 进一步配置化 synthetic solver 成功率和 error distribution
 
 ## 最近已经做了什么
 
@@ -82,11 +82,46 @@
 - 关键 summary JSON 输出 config、git commit、dirty 状态和 command metadata
 - 增加 EXP-0009
 - 增加 `docs/IMPLEMENTATION_GAP_ANALYSIS.md`
-- 测试扩展到 22 个并通过
+- baseline synthetic task generation 支持配置化 domain mix、tool menu、menu size、call depth、constraint density、ambiguity 和 variants
+- 增加 `configs/sampler_compare_diverse.json`
+- frontier replay 支持可选 domain round-robin diversity
+- sampler comparison summary 增加 pool diversity、domain/depth/menu distribution 和 difference explanation
+- 增加 EXP-0010
+- sampler comparison 核心逻辑下沉为 `flow.comparison`
+- 增加 `flow.eval_protocol`
+- 增加 `scripts/eval_flow_protocol.py`
+- 增加 `configs/flow_eval_protocol_smoke.json`
+- flow eval protocol 可聚合 base/diverse scenarios，并输出 aggregate 与 scenario flags
+- 增加 EXP-0011
+- scorer / flow 数据导出和训练逻辑下沉为可复用模块
+- 增加 `scripts/train_diverse_pipeline.py`
+- 增加 `configs/diverse_training_pipeline.json`
+- diverse scorer / flow checkpoint 可训练
+- flow-guided sampler 支持可选 `flow_guided_diversify_by="domain"`
+- flow eval protocol 增加 `diverse_retrained` 和 `diverse_retrained_diverse_flow`
+- `diverse_retrained_diverse_flow` 将 coverage entropy delta 从约 -1.082 提升到 0.0
+- 增加 EXP-0012
+- flow eval protocol 支持 scenario-level criteria、protocol-level `passed` 和 `violations`
+- `configs/flow_eval_protocol_smoke.json` 已配置 smoke thresholds
+- protocol 当前输出 `passed=true`、`violations=[]`
+- flow eval protocol 支持 scenario `sweeps`
+- 增加 `configs/flow_eval_protocol_multisplit.json`
+- multisplit protocol 可展开 3 个 guarded diverse variants
+- multisplit protocol 当前输出 `passed=true`、`violations=[]`，并保留 `guarded_diverse_round1_n12` same-bucket diagnostic flag
+- 增加 EXP-0014
+- flow eval protocol 支持 `expected_checkpoints`
+- flow eval protocol 支持 `require_checkpoint_compatibility`
+- scorer / flow checkpoint 已写入内部 `checkpoint_metadata`
+- checkpoint metadata 当前包含 training config、config hash、input fingerprints 和 provenance hash
+- smoke/multisplit protocol 优先校验 checkpoint 内部 metadata，缺失时才回退到路径级检查
+- 增加 EXP-0015
+- 增加 checkpoint guardrail negative smoke：expected smoke checkpoint vs actual diverse checkpoint 会稳定失败
+- 增加 EXP-0016
+- 测试扩展到 36 个并通过
 
 ## 接下来最推荐的动作
 
-- 增加更严格的 flow eval protocol，同时增加 frontier candidate diversity。当前对照设计文档工程完成度约 35%，论文级方案约 25%；下一步要让 comparison 能产生可解释差异。
+- 基于现有 checkpoint metadata，继续补更细的 metadata/fingerprint mismatch failure case，并把 deterministic multisplit 扩展到真正 seed 维度。
 
 ## 当前不要做什么
 
@@ -106,4 +141,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 可追溯 smoke scaffold，下一步是 flow eval protocol / frontier diversity。
+项目已完成 `Phase 0`、Phase 1 scorer 链路、Phase 3 candidate diversity scaffold、flow eval protocol scaffold、diversity-aware sampler scaffold、thresholded eval protocol scaffold、multisplit eval protocol scaffold 和 checkpoint metadata-aware eval protocol scaffold，下一步是 diversity-aware matching / OT pairing 与真正 seed protocol。

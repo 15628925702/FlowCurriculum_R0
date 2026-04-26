@@ -43,7 +43,7 @@
 | `DifficultyFeatureRecord` | dataclass | scorer 输入特征 |
 | `DifficultyLabelRecord` | dataclass | scorer 训练标签 |
 | `score` | float | 启发式学习价值分数 |
-| checkpoint | JSON | learned linear scorer 权重和 vectorizer |
+| checkpoint | JSON | learned linear scorer 权重、vectorizer 和 checkpoint metadata |
 
 ## 当前特征
 
@@ -81,6 +81,7 @@ bucket_gain - 0.5 * invalid_delta + 0.25 * semantic_fix_delta
 - 输入：标准化数值特征 + domain one-hot + error type one-hot
 - 目标：`delayed_gain`
 - checkpoint：JSON 文件
+- checkpoint metadata：包含 `run_name`、`training_config`、`training_config_hash`、输入文件 fingerprint、`provenance_hash`
 - 默认位置：`artifacts/scorer/smoke_linear_scorer.json`
 
 ## 当前评估

@@ -19,6 +19,11 @@ def test_linear_scorer_trains_predicts_and_round_trips(tmp_path) -> None:
     labels = build_delayed_gain_labels(round1_tasks, round1_execs, round2_tasks, round2_execs)
 
     scorer = LinearDifficultyScorer.fit(features, labels, epochs=10, learning_rate=0.01)
+    scorer.checkpoint_metadata = {
+        "artifact_type": "scorer_checkpoint",
+        "run_name": "unit",
+        "training_config_hash": "abc123",
+    }
     predictions = scorer.predict_many(features)
     checkpoint = tmp_path / "scorer.json"
     scorer.save(checkpoint)
@@ -26,6 +31,7 @@ def test_linear_scorer_trains_predicts_and_round_trips(tmp_path) -> None:
 
     assert len(predictions) == len(features)
     assert loaded.predict(features[0]) == scorer.predict(features[0])
+    assert loaded.checkpoint_metadata == scorer.checkpoint_metadata
 
 
 def test_scorer_split_and_eval_metrics_include_bucket_gain() -> None:
