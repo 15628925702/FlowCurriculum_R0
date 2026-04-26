@@ -10,9 +10,9 @@
 
 ## 当前完成度判断
 
-按工程执行计划口径：约 `55%`。
+按工程执行计划口径：约 `57%`。
 
-按论文级方案口径：约 `38%`。
+按论文级方案口径：约 `40%`。
 
 差异原因：当前仓库已经把 Phase 0-3 的低风险 scaffold 跑通，包括 scorer、blueprint latent pair、flow trainer、flow-guided sampler、diagnostics、sampler comparison、run metadata、candidate diversity、第一版 flow eval protocol、diverse retraining、sampler-level diversity guard、checkpoint metadata/fingerprint、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、configurable solver、large scale validation 和 MLP velocity field。但 PDF 里的正式方案还要求真实 Tool-R0 风格 Generator/Solver/Verifier/GRPO、conditional flow with h_t、严格实验、消融和可视化，这些还没有完成。
 
@@ -22,7 +22,7 @@
 |---|---|---|---:|
 | Phase 0 | repo、配置、schema、日志规范 | 已完成基础 repo、schema、配置；已补 run metadata | 90% |
 | Phase 1 | 可控 Tool-R0 baseline、buffer、错误分类、blueprint | synthetic baseline 已跑通；还不是真实 Generator/Solver/Verifier；已配置化 solver success_rate 和 error_distribution | 60% |
-| Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；仍是线性 smoke，无 pass@K 多采样、无 ranking loss | 45% |
+| Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；linear 和 MLP scorer 已实现；仍是 smoke 规模，无 pass@K 多采样、无 ranking loss | 55% |
 | Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field 已有；无 conditional h_t | 75% |
 | Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；verbalized curriculum 脚本可端到端运行；prompt executor 可执行并收集结果；verbalized loop 可完整闭环；未接真实 Generator、Verifier、GRPO | 35% |
 | Phase 5 | 主实验、消融、相图、论文图 | 只有 smoke reports；无正式 benchmark/ablation/phase portrait | 5% |
@@ -34,6 +34,8 @@
 - task buffer 可记录 tasks、executions、blueprints、features、labels、latent pairs、flow records。
 - blueprint schema 覆盖规格、结构、语言、验证特征。
 - learned scorer smoke 可训练和评估。
+- MLP difficulty scorer 可训练和评估。
+- LearnedScorerService 支持 linear 和 MLP 模型自动检测。
 - source/frontier pools 可构造。
 - latent pairs 与 flow training records 可导出。
 - linear velocity field 可训练、保存、加载。
@@ -60,7 +62,7 @@
 ## 主要缺口
 
 - baseline 仍是 synthetic scaffold，不是真实 Tool-R0 的 Generator/Solver/Verifier/GRPO。
-- scorer 仍是线性模型，特征是代理信号；缺少 pass@K、多采样 entropy、pairwise ranking、MLP。
+- scorer 仍是线性/MLP 模型，特征是代理信号；缺少 pass@K、多采样 entropy、pairwise ranking。
 - blueprint encoder 仍是 deterministic numeric/hash encoder，不是混合 embedding + MLP。
 - flow model 是标准库线性速度场，不是 `v_theta(z, u, h_t)` conditional residual MLP。
 - flow sampling 仍是 nearest frontier candidate matching，不是 blueprint latent decoder。
