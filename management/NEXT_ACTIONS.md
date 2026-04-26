@@ -6,13 +6,13 @@
 
 - 增加更严格的 flow eval protocol
 - 增加更丰富的 frontier pool 和 candidate diversity
-- 给 `runs/` 输出增加 run metadata
+- 给 baseline 领域/工具菜单做配置化
 
 ### B 级
 
 - 补充 flow 模块诊断文档
-- 给 baseline 领域/工具菜单做配置化
 - 增加 sampler comparison 差异解释字段
+- 扩展 metadata 到独立 `run_metadata.json`
 
 ### C 级
 
@@ -54,4 +54,8 @@
 
 1. flow eval protocol 不只依赖 smoke split
 2. frontier pool 至少能产生跨 domain / difficulty 的 candidate diversity
-3. runs 输出包含 config、git commit、command metadata
+3. baseline 任务生成能通过配置扩大 domain / tool menu / difficulty 分布
+
+已完成的追溯性标准：
+
+1. runs 输出包含 config、git commit、dirty 状态、command metadata

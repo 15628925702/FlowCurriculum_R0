@@ -4,14 +4,14 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold、flow-guided sampler scaffold、flow diagnostics scaffold，以及 sampler comparison scaffold。当前下一步是更严格的 flow eval protocol、frontier diversity 和 run metadata。
+项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold、flow-guided sampler scaffold、flow diagnostics scaffold、sampler comparison scaffold，以及 run metadata scaffold。当前下一步是更严格的 flow eval protocol 和 frontier diversity。
 
 ## 现在最重要的事情
 
 1. 增加更严格的 flow eval protocol
 2. 增加更丰富的 frontier pool 和 candidate diversity
-3. 给 `runs/` 输出增加 run metadata
-4. 给 baseline 领域/工具菜单做配置化
+3. 给 baseline 领域/工具菜单做配置化
+4. 增加 sampler comparison 差异解释字段
 
 ## 最近已经做了什么
 
@@ -78,10 +78,15 @@
 - 增加 `sampler_compare_smoke.json`
 - 增加 EXP-0008
 - 测试扩展到 21 个并通过
+- 增加 `common.run_metadata`
+- 关键 summary JSON 输出 config、git commit、dirty 状态和 command metadata
+- 增加 EXP-0009
+- 增加 `docs/IMPLEMENTATION_GAP_ANALYSIS.md`
+- 测试扩展到 22 个并通过
 
 ## 接下来最推荐的动作
 
-- 增加更严格的 flow eval protocol，同时增加 frontier candidate diversity。当前 EXP-0008 中 replay 和 flow-guided 指标相同，只能证明对比链路跑通。
+- 增加更严格的 flow eval protocol，同时增加 frontier candidate diversity。当前对照设计文档工程完成度约 35%，论文级方案约 25%；下一步要让 comparison 能产生可解释差异。
 
 ## 当前不要做什么
 
@@ -101,4 +106,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 sampler comparison scaffold，下一步是 flow eval protocol / frontier diversity / run metadata。
+项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 可追溯 smoke scaffold，下一步是 flow eval protocol / frontier diversity。

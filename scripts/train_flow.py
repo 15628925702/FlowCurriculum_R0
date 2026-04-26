@@ -6,6 +6,7 @@ import json
 
 from flowcurriculum_r0.common.config import load_config, project_root
 from flowcurriculum_r0.common.jsonl import read_jsonl
+from flowcurriculum_r0.common.run_metadata import attach_run_metadata
 from flowcurriculum_r0.flow import (
     LinearVelocityField,
     flow_diagnostics,
@@ -20,7 +21,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = project_root()
-    config = load_config(root / args.config)
+    config_path = root / args.config
+    config = load_config(config_path)
     records = [
         FlowTrainingRecord.from_dict(row)
         for row in read_jsonl(root / config["training_records_path"])
@@ -45,18 +47,23 @@ def main() -> None:
 
     checkpoint_path = root / config["checkpoint_path"]
     model.save(checkpoint_path)
-    summary = {
-        "records": len(records),
-        "train_records": len(train_records),
-        "eval_records": len(eval_records),
-        "input_dim": model.input_dim,
-        "output_dim": model.output_dim,
-        "mse": all_metrics["mse"],
-        "train_metrics": train_metrics,
-        "eval_metrics": eval_metrics,
-        "all_metrics": all_metrics,
-        "checkpoint_path": str(checkpoint_path.relative_to(root)),
-    }
+    summary = attach_run_metadata(
+        {
+            "records": len(records),
+            "train_records": len(train_records),
+            "eval_records": len(eval_records),
+            "input_dim": model.input_dim,
+            "output_dim": model.output_dim,
+            "mse": all_metrics["mse"],
+            "train_metrics": train_metrics,
+            "eval_metrics": eval_metrics,
+            "all_metrics": all_metrics,
+            "checkpoint_path": str(checkpoint_path.relative_to(root)),
+        },
+        root,
+        args.config,
+        config,
+    )
     summary_path = root / config["summary_path"]
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     summary_path.write_text(

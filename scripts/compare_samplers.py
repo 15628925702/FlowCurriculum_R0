@@ -8,6 +8,7 @@ from flowcurriculum_r0.baseline import run_baseline_round
 from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.blueprint import extract_blueprint
 from flowcurriculum_r0.common.config import load_config, project_root
+from flowcurriculum_r0.common.run_metadata import attach_run_metadata
 from flowcurriculum_r0.flow import (
     LinearVelocityField,
     build_frontier_pool,
@@ -27,7 +28,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = project_root()
-    config = load_config(root / args.config)
+    config_path = root / args.config
+    config = load_config(config_path)
     scorer = make_scorer_service(config, root)
     round_id = int(config["round_id"])
     buffer = TaskBuffer(root / config["buffer_dir"])
@@ -73,33 +75,38 @@ def main() -> None:
         integration_steps=int(config.get("flow_integration_steps", 1)),
     )
 
-    summary = {
-        "round_id": round_id,
-        "rounds": int(config.get("rounds", 1)),
-        "tasks": len(all_tasks),
-        "scorer_type": config.get("scorer_type", "heuristic"),
-        "source_pool": len(source_pool),
-        "frontier_pool": len(frontier_pool),
-        "sample_count": int(config["sample_count"]),
-        "flow_step_size": float(config.get("flow_step_size", 0.5)),
-        "flow_integration_steps": int(config.get("flow_integration_steps", 1)),
-        "samplers": {
-            "frontier_replay": _sampler_summary(
-                frontier_samples,
-                source_pool,
-                scorer,
-                state,
-                frontier_threshold=float(config["frontier_threshold"]),
-            ),
-            "flow_guided": _sampler_summary(
-                flow_samples,
-                source_pool,
-                scorer,
-                state,
-                frontier_threshold=float(config["frontier_threshold"]),
-            ),
+    summary = attach_run_metadata(
+        {
+            "round_id": round_id,
+            "rounds": int(config.get("rounds", 1)),
+            "tasks": len(all_tasks),
+            "scorer_type": config.get("scorer_type", "heuristic"),
+            "source_pool": len(source_pool),
+            "frontier_pool": len(frontier_pool),
+            "sample_count": int(config["sample_count"]),
+            "flow_step_size": float(config.get("flow_step_size", 0.5)),
+            "flow_integration_steps": int(config.get("flow_integration_steps", 1)),
+            "samplers": {
+                "frontier_replay": _sampler_summary(
+                    frontier_samples,
+                    source_pool,
+                    scorer,
+                    state,
+                    frontier_threshold=float(config["frontier_threshold"]),
+                ),
+                "flow_guided": _sampler_summary(
+                    flow_samples,
+                    source_pool,
+                    scorer,
+                    state,
+                    frontier_threshold=float(config["frontier_threshold"]),
+                ),
+            },
         },
-    }
+        root,
+        args.config,
+        config,
+    )
     summary_path = root / config["summary_path"]
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     summary_path.write_text(

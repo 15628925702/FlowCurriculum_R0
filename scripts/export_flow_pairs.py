@@ -8,6 +8,7 @@ from flowcurriculum_r0.blueprint import BlueprintEncoder
 from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.common.config import load_config, project_root
 from flowcurriculum_r0.common.jsonl import append_jsonl
+from flowcurriculum_r0.common.run_metadata import attach_run_metadata
 from flowcurriculum_r0.flow import build_frontier_pool, build_source_pool, nearest_pairing
 from flowcurriculum_r0.scorer import make_scorer_service
 from flowcurriculum_r0.trainer import build_solver_state_summary
@@ -19,7 +20,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = project_root()
-    config = load_config(root / args.config)
+    config_path = root / args.config
+    config = load_config(config_path)
     round_id = int(config["round_id"])
     buffer = TaskBuffer(root / config["buffer_dir"])
     tasks = buffer.load_tasks(round_id=round_id)
@@ -44,19 +46,24 @@ def main() -> None:
     append_jsonl(pairs_path, [pair.to_dict() for pair in pairs])
 
     costs = [pair.cost for pair in pairs]
-    summary = {
-        "round_id": round_id,
-        "scorer_type": config.get("scorer_type", "heuristic"),
-        "scorer_checkpoint": config.get("scorer_checkpoint", ""),
-        "blueprints": len(blueprints),
-        "source_pool": len(source_pool),
-        "frontier_pool": len(frontier_pool),
-        "pairs": len(pairs),
-        "latent_dim": int(config["latent_dim"]),
-        "mean_cost": sum(costs) / len(costs) if costs else 0.0,
-        "max_cost": max(costs) if costs else 0.0,
-        "pairs_path": str(pairs_path.relative_to(root)),
-    }
+    summary = attach_run_metadata(
+        {
+            "round_id": round_id,
+            "scorer_type": config.get("scorer_type", "heuristic"),
+            "scorer_checkpoint": config.get("scorer_checkpoint", ""),
+            "blueprints": len(blueprints),
+            "source_pool": len(source_pool),
+            "frontier_pool": len(frontier_pool),
+            "pairs": len(pairs),
+            "latent_dim": int(config["latent_dim"]),
+            "mean_cost": sum(costs) / len(costs) if costs else 0.0,
+            "max_cost": max(costs) if costs else 0.0,
+            "pairs_path": str(pairs_path.relative_to(root)),
+        },
+        root,
+        args.config,
+        config,
+    )
     summary_path = root / config["summary_path"]
     summary_path.parent.mkdir(parents=True, exist_ok=True)
     summary_path.write_text(

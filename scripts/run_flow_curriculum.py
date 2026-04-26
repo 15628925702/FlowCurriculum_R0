@@ -9,6 +9,7 @@ from flowcurriculum_r0.baseline import run_baseline_round
 from flowcurriculum_r0.blueprint import BlueprintEncoder, extract_blueprint
 from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.common.config import load_config, project_root
+from flowcurriculum_r0.common.run_metadata import attach_run_metadata
 from flowcurriculum_r0.flow import (
     LinearVelocityField,
     build_frontier_pool,
@@ -29,7 +30,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = project_root()
-    config = load_config(root / args.config)
+    config_path = root / args.config
+    config = load_config(config_path)
     scorer = make_scorer_service(config, root)
     round_id = int(config["round_id"])
     buffer = TaskBuffer(root / config["buffer_dir"])
@@ -84,25 +86,30 @@ def main() -> None:
 
     sample_scores = [scorer.score(sample, state) for sample in samples]
     trajectory_stats = trajectory_diagnostics(source_pool, samples)
-    result = {
-        "round_id": round_id,
-        "rounds": rounds,
-        "tasks": len(all_tasks),
-        "sampler_type": sampler_type,
-        "scorer_type": config.get("scorer_type", "heuristic"),
-        "flow_integration_steps": int(config.get("flow_integration_steps", 0)),
-        "source_pool": len(source_pool),
-        "frontier_pool": len(frontier_pool),
-        "sampled_blueprints": len(samples),
-        "latent_dim": len(latents[0]) if latents else 0,
-        "frontier_alignment": frontier_alignment(
-            sample_scores, threshold=float(config["frontier_threshold"])
-        ),
-        "coverage_entropy": coverage_entropy(samples),
-        "trajectory": trajectory_stats,
-        "example_prompt": prompts[0] if prompts else "",
-        "buffer": buffer.summary(),
-    }
+    result = attach_run_metadata(
+        {
+            "round_id": round_id,
+            "rounds": rounds,
+            "tasks": len(all_tasks),
+            "sampler_type": sampler_type,
+            "scorer_type": config.get("scorer_type", "heuristic"),
+            "flow_integration_steps": int(config.get("flow_integration_steps", 0)),
+            "source_pool": len(source_pool),
+            "frontier_pool": len(frontier_pool),
+            "sampled_blueprints": len(samples),
+            "latent_dim": len(latents[0]) if latents else 0,
+            "frontier_alignment": frontier_alignment(
+                sample_scores, threshold=float(config["frontier_threshold"])
+            ),
+            "coverage_entropy": coverage_entropy(samples),
+            "trajectory": trajectory_stats,
+            "example_prompt": prompts[0] if prompts else "",
+            "buffer": buffer.summary(),
+        },
+        root,
+        args.config,
+        config,
+    )
     _write_run_output(root, config, "flow_curriculum_summary.json", result)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 

@@ -9,6 +9,7 @@ from flowcurriculum_r0.baseline import run_baseline_round
 from flowcurriculum_r0.blueprint import extract_blueprint
 from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.common.config import load_config, project_root
+from flowcurriculum_r0.common.run_metadata import attach_run_metadata
 from flowcurriculum_r0.trainer import build_solver_state_summary
 
 
@@ -18,7 +19,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = project_root()
-    config = load_config(root / args.config)
+    config_path = root / args.config
+    config = load_config(config_path)
     buffer = TaskBuffer(root / config["buffer_dir"])
     if bool(config.get("reset_buffer", False)):
         buffer.clear()
@@ -40,7 +42,12 @@ def main() -> None:
         buffer.append_blueprints(blueprints)
         state_payloads.append(state.to_dict())
 
-    result = {"states": state_payloads, "buffer": buffer.summary()}
+    result = attach_run_metadata(
+        {"states": state_payloads, "buffer": buffer.summary()},
+        root,
+        args.config,
+        config,
+    )
     _write_run_output(root, config, "baseline_summary.json", result)
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 

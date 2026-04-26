@@ -8,6 +8,7 @@ from pathlib import Path
 from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.common.config import load_config, project_root
 from flowcurriculum_r0.common.jsonl import append_jsonl
+from flowcurriculum_r0.common.run_metadata import attach_run_metadata
 from flowcurriculum_r0.scorer import build_delayed_gain_labels, build_difficulty_features
 from flowcurriculum_r0.trainer import build_solver_state_summary
 
@@ -18,7 +19,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = project_root()
-    config = load_config(root / args.config)
+    config_path = root / args.config
+    config = load_config(config_path)
     buffer = TaskBuffer(root / config["buffer_dir"])
     rounds = sorted({task.round_id for task in buffer.load_tasks()})
     if not rounds:
@@ -56,13 +58,18 @@ def main() -> None:
     append_jsonl(features_path, [feature.to_dict() for feature in all_features])
     append_jsonl(labels_path, [label.to_dict() for label in all_labels])
 
-    result = {
-        "rounds": rounds,
-        "features": len(all_features),
-        "labels": len(all_labels),
-        "features_path": str(features_path.relative_to(root)),
-        "labels_path": str(labels_path.relative_to(root)),
-    }
+    result = attach_run_metadata(
+        {
+            "rounds": rounds,
+            "features": len(all_features),
+            "labels": len(all_labels),
+            "features_path": str(features_path.relative_to(root)),
+            "labels_path": str(labels_path.relative_to(root)),
+        },
+        root,
+        args.config,
+        config,
+    )
     summary_path = output_dir / "scorer_data_summary.json"
     summary_path.write_text(
         json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True),

@@ -6,6 +6,7 @@ import json
 
 from flowcurriculum_r0.common.config import load_config, project_root
 from flowcurriculum_r0.common.jsonl import read_jsonl
+from flowcurriculum_r0.common.run_metadata import attach_run_metadata
 from flowcurriculum_r0.schemas import DifficultyFeatureRecord, DifficultyLabelRecord
 from flowcurriculum_r0.scorer import (
     LinearDifficultyScorer,
@@ -20,7 +21,8 @@ def main() -> None:
     args = parser.parse_args()
 
     root = project_root()
-    config = load_config(root / args.config)
+    config_path = root / args.config
+    config = load_config(config_path)
     features = [
         DifficultyFeatureRecord.from_dict(row)
         for row in read_jsonl(root / config["features_path"])
@@ -54,17 +56,22 @@ def main() -> None:
 
     checkpoint_path = root / config["checkpoint_path"]
     scorer.save(checkpoint_path)
-    result = {
-        "checkpoint_path": str(checkpoint_path.relative_to(root)),
-        "features": len(features),
-        "labels": len(labels),
-        "train_features": len(train_features),
-        "train_labels": len(train_labels),
-        "eval_features": len(eval_features),
-        "eval_labels": len(eval_labels),
-        "train_metrics": train_metrics,
-        "eval_metrics": eval_metrics,
-    }
+    result = attach_run_metadata(
+        {
+            "checkpoint_path": str(checkpoint_path.relative_to(root)),
+            "features": len(features),
+            "labels": len(labels),
+            "train_features": len(train_features),
+            "train_labels": len(train_labels),
+            "eval_features": len(eval_features),
+            "eval_labels": len(eval_labels),
+            "train_metrics": train_metrics,
+            "eval_metrics": eval_metrics,
+        },
+        root,
+        args.config,
+        config,
+    )
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
 
 
