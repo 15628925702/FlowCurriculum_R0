@@ -1,0 +1,59 @@
+{
+  "run_name": "diverse_large_ot",
+  "summary_path": "runs/diverse_large_ot/diverse_training_summary.json",
+  "baseline": {
+    "run_name": "diverse_large_ot",
+    "round_id": 1,
+    "rounds": 5,
+    "task_count": 60,
+    "buffer_dir": "data/buffers/diverse_large_ot",
+    "reset_buffer": true,
+    "baseline_generation": {
+      "domains": ["travel", "finance", "calendar", "shopping", "health", "logistics"],
+      "tool_names": ["search", "calculate", "lookup", "filter", "rank", "summarize"],
+      "menu_size": 5,
+      "max_call_depth": 3,
+      "multi_call_every": 4,
+      "constraint_density": 1.5,
+      "ambiguity_every": 8,
+      "variant_count": 3
+    }
+  },
+  "scorer": {
+    "run_name": "diverse_large_ot",
+    "buffer_dir": "data/buffers/diverse_large_ot",
+    "features_path": "runs/diverse_large_ot/difficulty_features.jsonl",
+    "labels_path": "runs/diverse_large_ot/difficulty_labels.jsonl",
+    "checkpoint_path": "runs/diverse_large_ot/scorer_checkpoint.json",
+    "eval_round": 4,
+    "epochs": 300,
+    "learning_rate": 0.05,
+    "l2": 0.001
+  },
+  "flow_pairs": {
+    "run_name": "diverse_large_ot",
+    "buffer_dir": "data/buffers/diverse_large_ot",
+    "round_id": 4,
+    "latent_dim": 16,
+    "source_quantile": 0.45,
+    "frontier_quantile": 0.45,
+    "scorer_type": "learned",
+    "scorer_checkpoint": "runs/diverse_large_ot/scorer_checkpoint.json",
+    "pairs_path": "runs/diverse_large_ot/latent_pairs.jsonl",
+    "summary_path": "runs/diverse_large_ot/flow_pair_summary.json",
+    "pairing_strategy": "ot"
+  },
+  "flow_train": {
+    "run_name": "diverse_large_ot",
+    "buffer_dir": "data/buffers/diverse_large_ot",
+    "pairs_path": "runs/diverse_large_ot/latent_pairs.jsonl",
+    "training_records_path": "runs/diverse_large_ot/flow_training_records.jsonl",
+    "checkpoint_path": "runs/diverse_large_ot/flow_checkpoint.json",
+    "summary_path": "runs/diverse_large_ot/flow_train_summary.json",
+    "steps_per_pair": 4,
+    "eval_pair_fraction": 0.2,
+    "epochs": 500,
+    "learning_rate": 0.0001,
+    "l2": 0.01
+  }
+}

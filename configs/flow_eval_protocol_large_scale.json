@@ -1,0 +1,77 @@
+{
+  "run_name": "flow_eval_protocol_large_scale",
+  "protocol_name": "large_scale_pairing_comparison",
+  "scenarios": [
+    {
+      "name": "large_nearest",
+      "description": "Large scale with nearest pairing and nearest matching",
+      "config": "configs/sampler_compare_diverse.json",
+      "overrides": {
+        "run_name": "large_nearest_comparison",
+        "baseline.run_name": "large_nearest",
+        "baseline.rounds": 5,
+        "baseline.task_count": 60,
+        "baseline.buffer_dir": "data/buffers/large_nearest",
+        "baseline.reset_buffer": true,
+        "baseline.baseline_generation.domains": ["travel", "finance", "calendar", "shopping", "health", "logistics"],
+        "baseline.baseline_generation.tool_names": ["search", "calculate", "lookup", "filter", "rank", "summarize"],
+        "baseline.baseline_generation.menu_size": 5,
+        "baseline.baseline_generation.max_call_depth": 3,
+        "baseline.baseline_generation.multi_call_every": 4,
+        "baseline.baseline_generation.constraint_density": 1.5,
+        "baseline.baseline_generation.ambiguity_every": 8,
+        "baseline.baseline_generation.variant_count": 3,
+        "scorer_checkpoint": "runs/diverse_large/scorer_checkpoint.json",
+        "flow_checkpoint": null,
+        "sample_count": 20,
+        "matching_strategy": "nearest"
+      }
+    },
+    {
+      "name": "large_diversity_aware",
+      "description": "Large scale with diversity_aware pairing and diversity_aware matching",
+      "config": "configs/sampler_compare_diverse.json",
+      "overrides": {
+        "run_name": "large_diversity_aware_comparison",
+        "baseline.buffer_dir": "data/buffers/diverse_large",
+        "scorer_checkpoint": "runs/diverse_large/scorer_checkpoint.json",
+        "flow_checkpoint": "runs/diverse_large/flow_checkpoint.json",
+        "sample_count": 20,
+        "flow_integration_steps": 3,
+        "flow_step_size": 0.3,
+        "matching_strategy": "diversity_aware",
+        "diversity_weight": 1.0
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "runs/diverse_large/scorer_checkpoint.json",
+        "flow_checkpoint": "runs/diverse_large/flow_checkpoint.json"
+      }
+    },
+    {
+      "name": "large_ot",
+      "description": "Large scale with OT pairing and diversity_aware matching",
+      "config": "configs/sampler_compare_diverse.json",
+      "overrides": {
+        "run_name": "large_ot_comparison",
+        "baseline.buffer_dir": "data/buffers/diverse_large_ot",
+        "scorer_checkpoint": "runs/diverse_large_ot/scorer_checkpoint.json",
+        "flow_checkpoint": "runs/diverse_large_ot/flow_checkpoint.json",
+        "sample_count": 20,
+        "flow_integration_steps": 3,
+        "flow_step_size": 0.3,
+        "matching_strategy": "diversity_aware",
+        "diversity_weight": 1.0
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "runs/diverse_large_ot/scorer_checkpoint.json",
+        "flow_checkpoint": "runs/diverse_large_ot/flow_checkpoint.json"
+      }
+    }
+  ],
+  "criteria": {
+    "min_frontier_pool_entropy": 1.5,
+    "min_coverage_entropy_delta": -0.3,
+    "require_checkpoint_compatibility": true
+  },
+  "summary_path": "runs/flow_eval_protocol_large_scale/protocol_summary.json"
+}
