@@ -186,10 +186,14 @@
 - 增加 `scripts/run_verbalized_loop.py`
 - 增加 `configs/verbalized_loop_smoke.json`
 - verbalized loop 可执行 prompts 并收集结果回 buffer
+- 实现 MLP difficulty scorer
+- 增加 `scorer.mlp_model` 模块
+- 增加 `scripts/train_mlp_scorer.py`
+- LearnedScorerService 支持 linear 和 MLP 模型自动检测
 
 ## 正在进行
 
-- Phase 4 Generator verbalization 与 Tool-R0 集成
+- Phase 2 richer scorer 和 Phase 4 Tool-R0 集成
 
 ## 下一步
 
@@ -236,6 +240,7 @@
 - `PYTHONPATH=src python scripts/run_verbalized_curriculum.py configs/verbalized_smoke.json`：可输出 5 条 verbalized prompts，每条包含 prompt、task_id、round_id 和 metadata
 - `PYTHONPATH=src python scripts/execute_verbalized_prompts.py runs/verbalized_smoke/prompts.jsonl`：可执行 5 条 prompts，全部成功
 - `PYTHONPATH=src python scripts/run_verbalized_loop.py configs/verbalized_loop_smoke.json`：可运行完整闭环，3 轮共执行 10 条 verbalized tasks，全部成功
+- `PYTHONPATH=src python scripts/train_mlp_scorer.py configs/mlp_scorer_smoke.json`：可训练 MLP scorer，25 samples，train MSE 0.09737
 - 关键 summary JSON 已包含 `metadata.config`、`metadata.git.commit`、`metadata.git.dirty` 和 `metadata.command`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.run_name`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.training_config_hash`
