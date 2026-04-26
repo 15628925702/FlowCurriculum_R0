@@ -1,0 +1,61 @@
+{
+  "protocol_name": "flow_eval_protocol_seeded",
+  "summary_path": "runs/flow_eval_protocol_seeded/flow_eval_protocol_summary.json",
+  "scenarios": [
+    {
+      "name": "seeded_diverse",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "min_coverage_entropy_delta": 0.0,
+        "require_primary_difference_not_same_bucket": true,
+        "require_checkpoint_compatibility": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json"
+      },
+      "sweeps": [
+        {
+          "name": "seed42",
+          "overrides": {
+            "run_name": "flow_eval_protocol_seeded_seed42",
+            "buffer_dir": "data/buffers/flow_eval_protocol_seeded_seed42",
+            "summary_path": "runs/flow_eval_protocol_seeded/seed42_sampler_comparison_summary.json",
+            "baseline_generation": {
+              "random_seed": 42
+            }
+          }
+        },
+        {
+          "name": "seed123",
+          "overrides": {
+            "run_name": "flow_eval_protocol_seeded_seed123",
+            "buffer_dir": "data/buffers/flow_eval_protocol_seeded_seed123",
+            "summary_path": "runs/flow_eval_protocol_seeded/seed123_sampler_comparison_summary.json",
+            "baseline_generation": {
+              "random_seed": 123
+            }
+          }
+        },
+        {
+          "name": "seed999",
+          "overrides": {
+            "run_name": "flow_eval_protocol_seeded_seed999",
+            "buffer_dir": "data/buffers/flow_eval_protocol_seeded_seed999",
+            "summary_path": "runs/flow_eval_protocol_seeded/seed999_sampler_comparison_summary.json",
+            "baseline_generation": {
+              "random_seed": 999
+            }
+          }
+        }
+      ],
+      "overrides": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "flow_guided_diversify_by": "domain",
+        "reset_buffer": true
+      }
+    }
+  ]
+}

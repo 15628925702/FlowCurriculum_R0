@@ -1,0 +1,41 @@
+{
+  "protocol_name": "flow_eval_protocol_seed_sweep",
+  "summary_path": "runs/flow_eval_protocol_seed_sweep/flow_eval_protocol_summary.json",
+  "scenarios": [
+    {
+      "name": "guarded_diverse_seed",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "min_coverage_entropy_delta": 0.0,
+        "require_primary_difference_not_same_bucket": true,
+        "require_checkpoint_compatibility": true,
+        "require_checkpoint_metadata_mode": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json"
+      },
+      "sweeps": [
+        {
+          "name": "seed42",
+          "random_seed": 42
+        },
+        {
+          "name": "seed123",
+          "random_seed": 123
+        },
+        {
+          "name": "seed999",
+          "random_seed": 999
+        }
+      ],
+      "overrides": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "flow_guided_diversify_by": "domain",
+        "reset_buffer": true
+      }
+    }
+  ]
+}

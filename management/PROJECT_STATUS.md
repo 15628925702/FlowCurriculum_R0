@@ -133,6 +133,10 @@
 - 增加 metadata field mismatch protocol：验证细粒度字段级别 mismatch 检测
 - 增加 EXP-0018 实验报告
 - 测试扩展到 41 个
+- 扩展 baseline generation 增加 random_seed 支持
+- 增加 seeded protocol：使用真正 random seed 维度进行 sweep
+- 增加 EXP-0019 实验报告
+- 测试保持 41 个通过
 
 ## 正在进行
 

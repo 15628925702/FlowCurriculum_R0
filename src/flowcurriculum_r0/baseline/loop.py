@@ -32,6 +32,7 @@ class BaselineGenerationConfig:
     constraint_density: float = DEFAULT_CONSTRAINT_DENSITY
     ambiguity_every: int = DEFAULT_AMBIGUITY_EVERY
     variant_count: int = DEFAULT_VARIANT_COUNT
+    random_seed: int | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any] | None) -> "BaselineGenerationConfig":
@@ -58,6 +59,7 @@ class BaselineGenerationConfig:
             ),
             ambiguity_every=max(0, int(data.get("ambiguity_every", DEFAULT_AMBIGUITY_EVERY))),
             variant_count=max(1, int(data.get("variant_count", DEFAULT_VARIANT_COUNT))),
+            random_seed=int(data["random_seed"]) if "random_seed" in data else None,
         )
 
 
@@ -66,7 +68,10 @@ def run_baseline_round(
     task_count: int,
     generation_config: BaselineGenerationConfig | dict[str, Any] | None = None,
 ) -> tuple[list[TaskRecord], list[TaskExecutionRecord]]:
+    import random
     config = _coerce_generation_config(generation_config)
+    if config.random_seed is not None:
+        random.seed(config.random_seed + round_id)
     tasks = [_make_task(round_id, idx, config) for idx in range(task_count)]
     executions = [_solve_task(task) for task in tasks]
     return tasks, executions
@@ -81,7 +86,12 @@ def _coerce_generation_config(
 
 
 def _make_task(round_id: int, idx: int, config: BaselineGenerationConfig) -> TaskRecord:
-    domain = config.domains[idx % len(config.domains)]
+    import random
+    if config.random_seed is not None:
+        domain_idx = random.randint(0, len(config.domains) - 1)
+        domain = config.domains[domain_idx]
+    else:
+        domain = config.domains[idx % len(config.domains)]
     variant = idx % config.variant_count
     menu = _make_tool_menu(config)
     primary_tool = _primary_tool_for_domain(domain, menu)
