@@ -3,9 +3,12 @@
   "buffer_dir": "data/buffers/smoke",
   "pairs_path": "runs/smoke/latent_pairs.jsonl",
   "training_records_path": "runs/smoke/flow_training_records.jsonl",
+  "trajectory_path": "runs/smoke/flow_trajectory.jsonl",
+  "trajectory_summary_path": "runs/smoke/flow_trajectory_summary.json",
   "checkpoint_path": "artifacts/flow/smoke_linear_velocity.json",
   "summary_path": "runs/smoke/flow_train_summary.json",
   "steps_per_pair": 3,
+  "eval_pair_fraction": 0.34,
   "epochs": 300,
   "learning_rate": 0.01,
   "l2": 0.0001

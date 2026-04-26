@@ -207,10 +207,32 @@
 | `z_u` | `list[float]` | 插值后的 latent |
 | `target_velocity` | `list[float]` | 目标速度，当前为 `z1 - z0` |
 
-## 14. 当前未实现但计划中的对象
+## 14. FlowTrajectoryRecord
+
+代码位置：`src/flowcurriculum_r0/schemas/flow.py`
+
+用途：记录 flow velocity field 在 training records 上的预测速度和 trajectory 诊断。
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `trajectory_id` | `str` | trajectory 记录 ID |
+| `sample_id` | `str` | 对应 flow training sample ID |
+| `pair_id` | `str` | 来源 pair ID |
+| `round_id` | `int` | 来源轮次 |
+| `split` | `str` | `train`、`eval` 或 `all` |
+| `u` | `float` | flow time |
+| `z_u` | `list[float]` | 插值后的 latent |
+| `predicted_velocity` | `list[float]` | velocity field 预测速度 |
+| `target_velocity` | `list[float]` | 目标速度 |
+| `velocity_norm` | `float` | 预测速度 L2 norm |
+| `target_velocity_norm` | `float` | 目标速度 L2 norm |
+| `velocity_error_norm` | `float` | 预测速度误差 L2 norm |
+| `next_velocity_delta_norm` | `float` | 同 pair 下一 time step 的预测速度变化 norm |
+
+## 15. 当前未实现但计划中的对象
 
 | 对象 | 计划用途 |
 |---|---|
-| `FlowTrajectoryRecord` | 后续记录采样轨迹和 rollout 诊断 |
+| blueprint decoder record | 后续记录 latent 到 blueprint 的生成/约束修复结果 |
 
-这个对象等 flow sampler/trajectory analysis 开始时再正式落代码。
+这些对象等 flow sampler/trajectory analysis 继续推进时再正式落代码。

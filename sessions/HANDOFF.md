@@ -4,14 +4,14 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold，以及 flow-guided sampler scaffold。当前下一步是 flow diagnostics 和 eval split。
+项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold、flow-guided sampler scaffold，以及 flow diagnostics scaffold。当前下一步是多步 latent integration 和 sampler 对比。
 
 ## 现在最重要的事情
 
-1. 增加 velocity norm / smoothness 指标
-2. 增加 flow train/eval split
-3. 增加 flow trajectory 导出脚本
-4. 增加多步 latent integration scaffold
+1. 增加多步 latent integration scaffold
+2. 增加 flow-guided sampler 与 frontier replay 的对比报告
+3. 增加更严格的 flow eval protocol
+4. 给 `runs/` 输出增加 run metadata
 
 ## 最近已经做了什么
 
@@ -65,10 +65,17 @@
 - `configs/smoke_learned.json` 接入 `flow_checkpoint` 和 `flow_step_size`
 - 增加 EXP-0006
 - 测试扩展到 19 个并通过
+- 增加 `FlowTrajectoryRecord`
+- 增加 flow pair-level train/eval split
+- 增加 velocity norm / smoothness diagnostics
+- `train_flow.py` 输出 train/eval/all diagnostics
+- 增加 `export_flow_trajectory.py`
+- 增加 EXP-0007
+- 测试扩展到 20 个并通过
 
 ## 接下来最推荐的动作
 
-- 增加 velocity norm / smoothness 指标，并把 flow trajectory 导出成 JSONL，便于检查每一步 latent movement。
+- 增加多步 latent integration scaffold，然后做 flow-guided sampler 与 frontier replay 的同链路对比。
 
 ## 当前不要做什么
 
@@ -88,4 +95,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 flow-guided sampler scaffold，下一步是 flow diagnostics / eval split。
+项目已完成 `Phase 0`、Phase 1 scorer 链路和 Phase 3 flow diagnostics scaffold，下一步是多步 latent integration / sampler 对比。

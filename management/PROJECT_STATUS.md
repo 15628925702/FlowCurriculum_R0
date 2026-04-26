@@ -4,11 +4,11 @@
 
 ## 当前总状态
 
-状态：`第一版 flow-guided curriculum smoke 已跑通`
+状态：`第一版 flow diagnostics smoke 已跑通`
 
 ## 当前阶段
 
-阶段：`Phase 3 flow-guided sampler scaffold 完成`
+阶段：`Phase 3 flow diagnostics scaffold 完成`
 
 ## 已完成
 
@@ -76,17 +76,24 @@
 - `configs/smoke_learned.json` 接入 `flow_checkpoint` 和 `flow_step_size`
 - 增加 EXP-0006 实验报告
 - 测试扩展到 19 个
+- 增加 `FlowTrajectoryRecord`
+- 增加 `flow.diagnostics`：pair-level train/eval split、velocity norm、smoothness
+- `train_flow.py` 输出 train/eval/all flow diagnostics
+- 增加 `scripts/export_flow_trajectory.py`
+- `configs/flow_train_smoke.json` 增加 trajectory 输出路径和 `eval_pair_fraction`
+- 增加 EXP-0007 实验报告
+- 测试扩展到 20 个
 
 ## 正在进行
 
-- flow-guided sampler scaffold 已可交接，下一步是更完整的 flow diagnostics 与 eval split
+- flow diagnostics scaffold 已可交接，下一步是多步 latent integration 和 sampler 对比实验
 
 ## 下一步
 
-1. 增加 velocity norm / smoothness 指标
-2. 增加 flow train/eval split
-3. 增加 flow trajectory 导出脚本
-4. 增加多步 latent integration scaffold
+1. 增加多步 latent integration scaffold
+2. 增加 flow-guided sampler 与 frontier replay 的对比报告
+3. 增加更严格的 flow eval protocol
+4. 给 `runs/` 输出增加 run metadata
 5. 再考虑 PyTorch MLP velocity field
 
 ## 当前判断
@@ -95,11 +102,11 @@
 
 - 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
-- flow trainer 已能从 latent pairs 训练线性速度场，并且主 curriculum 脚本已能加载 checkpoint 做 flow-guided frontier matching
+- flow trainer 已能从 latent pairs 训练线性速度场，主 curriculum 脚本已能加载 checkpoint 做 flow-guided frontier matching，flow diagnostics 已能输出 split metrics 和 trajectory JSONL
 
 ## 验证结果
 
-- `pytest -q`：19 passed
+- `pytest -q`：20 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
@@ -107,7 +114,8 @@
 - `PYTHONPATH=src python scripts/eval_scorer.py --config configs/scorer_smoke.json`：eval MSE 约 0.0767，eval rank correlation 约 0.281
 - `PYTHONPATH=src python scripts/export_flow_pairs.py --config configs/flow_pair_smoke.json`：输出 3 条 latent pair
 - `PYTHONPATH=src python scripts/export_flow_training_data.py --config configs/flow_train_smoke.json`：输出 9 条 flow training record
-- `PYTHONPATH=src python scripts/train_flow.py --config configs/flow_train_smoke.json`：flow MSE 约 0.17735
+- `PYTHONPATH=src python scripts/train_flow.py --config configs/flow_train_smoke.json`：输出 train/eval/all diagnostics，all MSE 约 0.19323
+- `PYTHONPATH=src python scripts/export_flow_trajectory.py --config configs/flow_train_smoke.json`：输出 9 条 trajectory record，all mean smoothness 约 1.48800
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke_learned.json`：可输出 `sampler_type=flow_guided`，sampled blueprints 4 条，mean guidance shift 约 5.48283
 
 ## 进入下一阶段的条件
@@ -119,8 +127,14 @@
 - trajectory 指标可输出
 - `run_flow_curriculum.py` 可选择 sampler 类型
 
-进入下一步 flow diagnostics 的条件：
+以下 flow diagnostics 条件已满足：
 
 - velocity norm / smoothness 可输出
 - flow train/eval split 可运行
 - trajectory 可导出并检查 latent movement
+
+进入下一步 sampler 对比/多步 integration 的条件：
+
+- 多步 latent trajectory 可运行
+- flow-guided sampler 与 frontier replay 可同配置对比
+- flow eval protocol 不再只依赖 smoke split

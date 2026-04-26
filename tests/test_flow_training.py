@@ -1,11 +1,14 @@
 from flowcurriculum_r0.flow import (
     LinearVelocityField,
     build_flow_training_records,
+    build_flow_trajectory_records,
+    flow_diagnostics,
     flow_mse,
     sample_flow_guided_blueprints,
+    split_flow_records_by_pair,
     trajectory_diagnostics,
 )
-from flowcurriculum_r0.schemas import LatentPairRecord
+from flowcurriculum_r0.schemas import FlowTrajectoryRecord, LatentPairRecord
 from flowcurriculum_r0.schemas.blueprint import TaskBlueprint
 
 
@@ -54,9 +57,26 @@ def test_flow_guided_sampler_returns_frontier_matched_blueprints() -> None:
     assert diagnostics["mean_guidance_shift"] >= 0.0
 
 
-def _pair() -> LatentPairRecord:
+def test_flow_split_diagnostics_and_trajectory_records_round_trip() -> None:
+    records = build_flow_training_records([_pair("a"), _pair("b")], steps_per_pair=3)
+    train_records, eval_records = split_flow_records_by_pair(records, eval_pair_fraction=0.5)
+    model = LinearVelocityField.fit(train_records, epochs=10, learning_rate=0.01)
+    metrics = flow_diagnostics(eval_records, model.predict_many(eval_records))
+    trajectory_records = build_flow_trajectory_records(eval_records, model, split="eval")
+    restored = FlowTrajectoryRecord.from_dict(trajectory_records[0].to_dict())
+
+    assert len(train_records) == 3
+    assert len(eval_records) == 3
+    assert metrics["count"] == 3.0
+    assert "mean_smoothness" in metrics
+    assert len(trajectory_records) == len(eval_records)
+    assert restored.split == "eval"
+    assert restored.velocity_norm >= 0.0
+
+
+def _pair(pair_id: str = "pair-1") -> LatentPairRecord:
     return LatentPairRecord(
-        pair_id="pair-1",
+        pair_id=f"pair-{pair_id}",
         round_id=1,
         source_task_id="s",
         frontier_task_id="f",
