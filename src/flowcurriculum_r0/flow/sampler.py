@@ -3,7 +3,9 @@ from __future__ import annotations
 from dataclasses import replace
 from itertools import cycle, islice
 
-from flowcurriculum_r0.schemas import TaskBlueprint
+from flowcurriculum_r0.blueprint import BlueprintEncoder
+from flowcurriculum_r0.flow.linear_velocity import LinearVelocityField
+from flowcurriculum_r0.schemas import FlowTrainingRecord, TaskBlueprint
 
 
 def sample_frontier_blueprints(
@@ -23,3 +25,102 @@ def sample_frontier_blueprints(
             )
         )
     return samples
+
+
+def sample_flow_guided_blueprints(
+    source_pool: list[tuple[TaskBlueprint, float]],
+    frontier_pool: list[tuple[TaskBlueprint, float]],
+    velocity_field: LinearVelocityField,
+    count: int,
+    round_id: int,
+    step_size: float = 0.5,
+) -> list[TaskBlueprint]:
+    if not source_pool or not frontier_pool or count <= 0:
+        return []
+
+    samples = []
+    encoder = BlueprintEncoder(latent_dim=velocity_field.output_dim)
+    frontier_candidates = [
+        (blueprint, encoder.encode(blueprint)) for blueprint, _ in frontier_pool
+    ]
+    for idx, (source_blueprint, _) in enumerate(islice(cycle(source_pool), count)):
+        guided_latent = _guided_step(source_blueprint, velocity_field, encoder, step_size)
+        matched = min(
+            frontier_candidates,
+            key=lambda candidate: _latent_distance(guided_latent, candidate[1]),
+        )[0]
+        samples.append(
+            replace(
+                matched,
+                task_id=f"flow-guided-r{round_id}-{idx:04d}",
+                round_id=round_id,
+            )
+        )
+    return samples
+
+
+def trajectory_diagnostics(
+    source_pool: list[tuple[TaskBlueprint, float]],
+    sampled_blueprints: list[TaskBlueprint],
+) -> dict[str, float]:
+    if not source_pool or not sampled_blueprints:
+        return {"mean_guidance_shift": 0.0, "max_guidance_shift": 0.0}
+    source_cycle = [blueprint for blueprint, _ in source_pool]
+    shifts = []
+    for idx, sample in enumerate(sampled_blueprints):
+        source = source_cycle[idx % len(source_cycle)]
+        shifts.append(_blueprint_distance(source, sample))
+    return {
+        "mean_guidance_shift": sum(shifts) / len(shifts),
+        "max_guidance_shift": max(shifts),
+    }
+
+
+def _guided_step(
+    blueprint: TaskBlueprint,
+    velocity_field: LinearVelocityField,
+    encoder: BlueprintEncoder,
+    step_size: float,
+) -> list[float]:
+    model_vector = encoder.encode(blueprint)
+    feature_record = FlowTrainingRecord(
+        sample_id="preview",
+        pair_id="preview",
+        round_id=blueprint.round_id,
+        u=0.5,
+        z_u=model_vector,
+        target_velocity=[0.0 for _ in model_vector],
+    )
+    velocity = velocity_field.predict(feature_record)
+    return [
+        value + step_size * delta for value, delta in zip(model_vector, velocity, strict=True)
+    ]
+
+
+def _blueprint_vector(blueprint: TaskBlueprint) -> list[float]:
+    return [
+        float(blueprint.menu_size),
+        float(blueprint.gold_call_count),
+        float(blueprint.call_depth),
+        float(blueprint.dependency_density),
+        float(blueprint.cross_tool_coupling),
+        float(blueprint.parameter_graph_width),
+        float(blueprint.query_length),
+        float(blueprint.constraint_count),
+        float(blueprint.lexical_specificity),
+        float(blueprint.ambiguity_indicator),
+        float(blueprint.grounding_score),
+        float(blueprint.parser_robustness),
+        float(blueprint.semantic_fragility),
+        float(blueprint.repairability),
+    ]
+
+
+def _blueprint_distance(left: TaskBlueprint, right: TaskBlueprint) -> float:
+    left_vec = _blueprint_vector(left)
+    right_vec = _blueprint_vector(right)
+    return _latent_distance(left_vec, right_vec)
+
+
+def _latent_distance(left: list[float], right: list[float]) -> float:
+    return sum((a - b) ** 2 for a, b in zip(left, right, strict=True)) ** 0.5

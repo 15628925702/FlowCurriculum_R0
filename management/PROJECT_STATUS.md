@@ -4,11 +4,11 @@
 
 ## 当前总状态
 
-状态：`第一版代码骨架已完成，可运行 smoke 测试`
+状态：`第一版 flow-guided curriculum smoke 已跑通`
 
 ## 当前阶段
 
-阶段：`Phase 3 flow trainer scaffold 完成`
+阶段：`Phase 3 flow-guided sampler scaffold 完成`
 
 ## 已完成
 
@@ -69,17 +69,24 @@
 - 增加 `configs/flow_train_smoke.json`
 - 增加 EXP-0005 实验报告
 - 测试扩展到 18 个
+- `run_flow_curriculum.py` 支持 `sampler_type=frontier_replay|flow_guided`
+- `flow_guided` sampler 可加载 `LinearVelocityField` checkpoint
+- flow sampler 使用 trained latent velocity 做一步 guidance，再匹配最近 frontier blueprint
+- curriculum summary 输出 `sampler_type`、`scorer_type` 和 trajectory diagnostics
+- `configs/smoke_learned.json` 接入 `flow_checkpoint` 和 `flow_step_size`
+- 增加 EXP-0006 实验报告
+- 测试扩展到 19 个
 
 ## 正在进行
 
-- flow trainer scaffold 已可交接，下一步是 flow eval split 与 trajectory diagnostics
+- flow-guided sampler scaffold 已可交接，下一步是更完整的 flow diagnostics 与 eval split
 
 ## 下一步
 
-1. 增加 flow train/eval split
-2. 增加 velocity norm / smoothness 指标
-3. 增加 trajectory sampling scaffold
-4. 让 flow sampler 使用 trained velocity checkpoint 做一步或多步积分
+1. 增加 velocity norm / smoothness 指标
+2. 增加 flow train/eval split
+3. 增加 flow trajectory 导出脚本
+4. 增加多步 latent integration scaffold
 5. 再考虑 PyTorch MLP velocity field
 
 ## 当前判断
@@ -88,11 +95,11 @@
 
 - 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
-- flow trainer 已能从 latent pairs 训练线性速度场，下一步重点是让它能产生可诊断 trajectory
+- flow trainer 已能从 latent pairs 训练线性速度场，并且主 curriculum 脚本已能加载 checkpoint 做 flow-guided frontier matching
 
 ## 验证结果
 
-- `pytest -q`：18 passed
+- `pytest -q`：19 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
@@ -101,12 +108,19 @@
 - `PYTHONPATH=src python scripts/export_flow_pairs.py --config configs/flow_pair_smoke.json`：输出 3 条 latent pair
 - `PYTHONPATH=src python scripts/export_flow_training_data.py --config configs/flow_train_smoke.json`：输出 9 条 flow training record
 - `PYTHONPATH=src python scripts/train_flow.py --config configs/flow_train_smoke.json`：flow MSE 约 0.17735
+- `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke_learned.json`：可输出 `sampler_type=flow_guided`，sampled blueprints 4 条，mean guidance shift 约 5.48283
 
 ## 进入下一阶段的条件
 
-满足以下条件后，进入 flow-guided sampler：
+以下 flow-guided sampler 条件已满足：
 
 - flow velocity checkpoint 可加载
 - trajectory sampling 可运行
 - trajectory 指标可输出
 - `run_flow_curriculum.py` 可选择 sampler 类型
+
+进入下一步 flow diagnostics 的条件：
+
+- velocity norm / smoothness 可输出
+- flow train/eval split 可运行
+- trajectory 可导出并检查 latent movement

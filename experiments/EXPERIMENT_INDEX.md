@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-暂无实验
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold，以及第一版 flow-guided sampler 集成实验。
 
 ## 登记格式
 
@@ -17,3 +17,4 @@
 | EXP-0003 | 2026-04-26 | learned scorer smoke | `configs/scorer_smoke.json` | linear scorer 可训练、可评估、可作为 flow curriculum scorer 服务加载 | `experiments/reports/EXP-0003_learned_scorer_smoke.md` |
 | EXP-0004 | 2026-04-26 | flow pair export smoke | `configs/flow_pair_smoke.json` | 可用 learned scorer 构建 source/frontier pools 并导出 latent pairs | `experiments/reports/EXP-0004_flow_pair_export.md` |
 | EXP-0005 | 2026-04-26 | flow trainer smoke | `configs/flow_train_smoke.json` | latent pairs 可转成 flow training records，并训练线性速度场 checkpoint | `experiments/reports/EXP-0005_flow_trainer_smoke.md` |
+| EXP-0006 | 2026-04-26 | flow-guided sampler smoke | `configs/smoke_learned.json` | 主 curriculum 脚本可加载 flow checkpoint，并输出 flow-guided samples 与 trajectory diagnostics | `experiments/reports/EXP-0006_flow_guided_sampler_smoke.md` |

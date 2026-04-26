@@ -14,3 +14,4 @@
 - 2026-04-26：Phase 1 scorer eval split
 - 2026-04-26：Phase 3 flow pair scaffold
 - 2026-04-26：Phase 3 flow trainer scaffold
+- 2026-04-26：Phase 3 flow-guided sampler scaffold
