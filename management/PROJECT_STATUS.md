@@ -153,10 +153,15 @@
 - 验证 matching strategy 是关键瓶颈
 - 增加 EXP-0021 实验报告
 - 测试扩展到 43 个
+- 扩展 diversity 维度到 menu_size 和 constraint_count
+- Penalty 权重：domain=1.0, depth=0.5, menu=0.3, constraint=0.2
+- 扩展维度后效果保持稳定 -0.042
+- 增加 EXP-0022 实验报告
+- 测试保持 43 个通过
 
 ## 正在进行
 
-- OT pairing 已验证，在当前 smoke 规模下与 diversity-aware pairing 效果相同，matching strategy 是关键瓶颈
+- 扩展 diversity 维度已完成，在当前 smoke 规模下效果保持稳定
 
 ## 下一步
 

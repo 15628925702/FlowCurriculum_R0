@@ -98,6 +98,8 @@ def sample_flow_guided_blueprints(
             )[0]
             matched_domains[matched.domain] = matched_domains.get(matched.domain, 0) + 1
             matched_depths[matched.call_depth] = matched_depths.get(matched.call_depth, 0) + 1
+            matched_domains[f"menu_{matched.menu_size}"] = matched_domains.get(f"menu_{matched.menu_size}", 0) + 1
+            matched_domains[f"constraint_{matched.constraint_count}"] = matched_domains.get(f"constraint_{matched.constraint_count}", 0) + 1
             samples.append(
                 replace(
                     matched,
@@ -179,7 +181,9 @@ def _adjusted_matching_cost(
     distance = _latent_distance(guided_latent, frontier_latent)
     domain_penalty = matched_domains.get(frontier.domain, 0) * diversity_weight
     depth_penalty = matched_depths.get(frontier.call_depth, 0) * diversity_weight * 0.5
-    return distance + domain_penalty + depth_penalty
+    menu_penalty = matched_domains.get(f"menu_{frontier.menu_size}", 0) * diversity_weight * 0.3
+    constraint_penalty = matched_domains.get(f"constraint_{frontier.constraint_count}", 0) * diversity_weight * 0.2
+    return distance + domain_penalty + depth_penalty + menu_penalty + constraint_penalty
 
 
 def integrate_flow_guided_latent(

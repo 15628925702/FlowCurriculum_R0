@@ -59,17 +59,22 @@ def diversity_aware_pairing(
     pairs = []
     matched_domains: Counter[str] = Counter()
     matched_depths: Counter[int] = Counter()
+    matched_menu_sizes: Counter[int] = Counter()
+    matched_constraint_counts: Counter[int] = Counter()
 
     for idx, (source, source_score) in enumerate(source_pool):
         z0 = encoder.encode(source)
         frontier, frontier_score, z1 = min(
             frontier_vectors,
             key=lambda item: _adjusted_cost(
-                z0, item[0], item[2], matched_domains, matched_depths, diversity_weight
+                z0, item[0], item[2], matched_domains, matched_depths,
+                matched_menu_sizes, matched_constraint_counts, diversity_weight
             ),
         )
         matched_domains[frontier.domain] += 1
         matched_depths[frontier.call_depth] += 1
+        matched_menu_sizes[frontier.menu_size] += 1
+        matched_constraint_counts[frontier.constraint_count] += 1
         cost = euclidean_distance(z0, z1)
         pairs.append(
             LatentPairRecord(
@@ -153,12 +158,16 @@ def _adjusted_cost(
     z1: list[float],
     matched_domains: Counter[str],
     matched_depths: Counter[int],
+    matched_menu_sizes: Counter[int],
+    matched_constraint_counts: Counter[int],
     diversity_weight: float,
 ) -> float:
     distance = euclidean_distance(z0, z1)
     domain_penalty = matched_domains[frontier.domain] * diversity_weight
     depth_penalty = matched_depths[frontier.call_depth] * diversity_weight * 0.5
-    return distance + domain_penalty + depth_penalty
+    menu_penalty = matched_menu_sizes[frontier.menu_size] * diversity_weight * 0.3
+    constraint_penalty = matched_constraint_counts[frontier.constraint_count] * diversity_weight * 0.2
+    return distance + domain_penalty + depth_penalty + menu_penalty + constraint_penalty
 
 
 def euclidean_distance(left: list[float], right: list[float]) -> float:
