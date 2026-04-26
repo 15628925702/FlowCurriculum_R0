@@ -18,7 +18,7 @@ from flowcurriculum_r0.flow.comparison import (
     sampler_summary,
 )
 from flowcurriculum_r0.flow.linear_velocity import LinearVelocityField, flow_mse
-from flowcurriculum_r0.flow.pairing import diversity_aware_pairing, euclidean_distance, nearest_pairing
+from flowcurriculum_r0.flow.pairing import diversity_aware_pairing, euclidean_distance, nearest_pairing, ot_pairing
 from flowcurriculum_r0.flow.pool_builder import build_frontier_pool, build_source_pool
 from flowcurriculum_r0.flow.sampler import (
     integrate_flow_guided_latent,
@@ -48,6 +48,7 @@ __all__ = [
     "integrate_flow_guided_latent",
     "LinearVelocityField",
     "nearest_pairing",
+    "ot_pairing",
     "pool_diversity",
     "run_sampler_comparison",
     "run_flow_eval_protocol",

@@ -145,10 +145,18 @@
 - diversity-aware pairing + matching 将 coverage entropy delta 从 -1.082 改善到 -0.042
 - 增加 EXP-0020 实验报告
 - 测试扩展到 42 个
+- 实现 `ot_pairing` 使用 scipy Hungarian algorithm
+- 支持 unbalanced case（padding 虚拟节点）
+- 增加 `configs/diverse_training_pipeline_ot.json`
+- 增加 `configs/flow_eval_protocol_ot.json`
+- OT pairing + diversity-aware matching 达到 -0.042，与 diversity-aware pairing 相同
+- 验证 matching strategy 是关键瓶颈
+- 增加 EXP-0021 实验报告
+- 测试扩展到 43 个
 
 ## 正在进行
 
-- diversity-aware matching 已验证，改善幅度约 96%，但仍未完全解决 coverage entropy drop
+- OT pairing 已验证，在当前 smoke 规模下与 diversity-aware pairing 效果相同，matching strategy 是关键瓶颈
 
 ## 下一步
 
@@ -168,7 +176,7 @@
 
 ## 验证结果
 
-- `pytest -q`：42 passed
+- `pytest -q`：43 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
@@ -181,7 +189,6 @@
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke_learned.json`：可输出 `sampler_type=flow_guided`，`flow_integration_steps=3`，sampled blueprints 4 条，mean guidance shift 约 5.48283
 - `PYTHONPATH=src python scripts/compare_samplers.py --config configs/sampler_compare_smoke.json`：可输出 replay/flow-guided 同链路 comparison，当前 smoke 下两者 frontier alignment 都为 1.0，coverage entropy 都为 -0.0
 - `PYTHONPATH=src python scripts/compare_samplers.py --config configs/sampler_compare_diverse.json`：可输出 richer comparison；frontier pool 覆盖 `calendar/logistics/travel` 和 call depth `1/3`，replay coverage entropy 约 1.082，flow-guided coverage entropy 为 -0.0，primary difference 为 `domain_mix`
-- `pytest -q`：41 passed
 - `PYTHONPATH=src python scripts/train_diverse_pipeline.py --config configs/diverse_training_pipeline.json`：可训练 diverse scorer 和 diverse flow checkpoint，并写入 `checkpoint_metadata`
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_smoke.json`：可聚合 4 个 scenarios；`diverse_retrained` 与 `diverse_retrained_diverse_flow` 的 compatibility mode 为 `checkpoint_metadata`；protocol `passed=true`，`violations=[]`
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_multisplit.json`：可展开 3 个 guarded diverse variants；3 个 scenario 的 compatibility mode 均为 `checkpoint_metadata`；protocol `passed=true`，`violations=[]`，`guarded_diverse_round1_n12` 保留 same-bucket flag
@@ -191,6 +198,8 @@
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_seeded.json`：3 个 seed 产生不同 frontier pool entropy（1.36 到 1.70）和 primary difference
 - `PYTHONPATH=src python scripts/train_diverse_pipeline.py --config configs/diverse_training_pipeline_diversity_aware.json`：可训练 diversity-aware flow checkpoint，all MSE 约 1.66
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_diversity_aware.json`：diversity-aware pairing + matching 将 coverage entropy delta 从 -1.082 改善到 -0.042
+- `PYTHONPATH=src python scripts/train_diverse_pipeline.py --config configs/diverse_training_pipeline_ot.json`：可训练 OT flow checkpoint，all MSE 约 1.66
+- `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_ot.json`：OT pairing + diversity-aware matching 达到 -0.042，与 diversity-aware pairing 相同
 - checkpoint compatibility：smoke retrained scenarios 与 multisplit scenarios 均 checked 且 compatible，且已比较 training config hash / provenance hash / input fingerprints
 - 关键 summary JSON 已包含 `metadata.config`、`metadata.git.commit`、`metadata.git.dirty` 和 `metadata.command`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.run_name`

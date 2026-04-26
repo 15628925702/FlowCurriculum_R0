@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol，以及 diversity-aware matching。
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching，以及 OT pairing。
 
 ## 登记格式
 
@@ -32,3 +32,4 @@
 | EXP-0018 | 2026-04-26 | metadata field mismatch protocol | `configs/flow_eval_protocol_metadata_field_mismatch.json` | protocol 能在 checkpoint_metadata mode 下检测细粒度字段级别 mismatch（run_name、training_config_hash、provenance_hash、input_fingerprints） | `experiments/reports/EXP-0018_metadata_field_mismatch_protocol.md` |
 | EXP-0019 | 2026-04-26 | seeded protocol | `configs/flow_eval_protocol_seeded.json` | 增加真正 random seed 维度，不同 seed 产生不同 frontier pool entropy 和 primary difference | `experiments/reports/EXP-0019_seeded_protocol.md` |
 | EXP-0020 | 2026-04-26 | diversity-aware matching | `configs/flow_eval_protocol_diversity_aware.json` | diversity-aware pairing + matching 将 coverage entropy delta 从 -1.082 改善到 -0.042，改善幅度约 96% | `experiments/reports/EXP-0020_diversity_aware_matching.md` |
+| EXP-0021 | 2026-04-26 | OT pairing | `configs/flow_eval_protocol_ot.json` | OT pairing + diversity-aware matching 达到 -0.042，与 diversity-aware pairing 相同；matching strategy 是关键瓶颈 | `experiments/reports/EXP-0021_ot_pairing.md` |

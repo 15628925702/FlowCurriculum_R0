@@ -6,7 +6,7 @@ from typing import Any
 from flowcurriculum_r0.blueprint import BlueprintEncoder
 from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.common.jsonl import append_jsonl, read_jsonl
-from flowcurriculum_r0.flow.pairing import diversity_aware_pairing, nearest_pairing
+from flowcurriculum_r0.flow.pairing import diversity_aware_pairing, nearest_pairing, ot_pairing
 from flowcurriculum_r0.flow.pool_builder import build_frontier_pool, build_source_pool
 from flowcurriculum_r0.flow.training_data import build_flow_training_records
 from flowcurriculum_r0.schemas import LatentPairRecord
@@ -36,6 +36,8 @@ def export_flow_pairs(config: dict[str, Any], root: Path) -> dict[str, Any]:
         pairs = diversity_aware_pairing(
             source_pool, frontier_pool, encoder, round_id=round_id, diversity_weight=diversity_weight
         )
+    elif pairing_strategy == "ot":
+        pairs = ot_pairing(source_pool, frontier_pool, encoder, round_id=round_id)
     else:
         pairs = nearest_pairing(source_pool, frontier_pool, encoder, round_id=round_id)
 

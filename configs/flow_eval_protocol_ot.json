@@ -1,0 +1,80 @@
+{
+  "protocol_name": "flow_eval_protocol_ot",
+  "summary_path": "runs/flow_eval_protocol_ot/flow_eval_protocol_summary.json",
+  "scenarios": [
+    {
+      "name": "diverse_nearest_pairing",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "min_coverage_entropy_delta": 0.0,
+        "require_primary_difference_not_same_bucket": true,
+        "require_checkpoint_compatibility": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json"
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_ot_nearest",
+        "buffer_dir": "data/buffers/flow_eval_protocol_ot_nearest",
+        "summary_path": "runs/flow_eval_protocol_ot/nearest_sampler_comparison_summary.json",
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "pairing_strategy": "nearest",
+        "matching_strategy": "greedy",
+        "reset_buffer": true
+      }
+    },
+    {
+      "name": "diverse_diversity_aware_pairing",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "min_coverage_entropy_delta": 0.0,
+        "require_primary_difference_not_same_bucket": true,
+        "require_checkpoint_compatibility": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity_diversity_aware.json"
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_ot_diversity_aware",
+        "buffer_dir": "data/buffers/flow_eval_protocol_ot_diversity_aware",
+        "summary_path": "runs/flow_eval_protocol_ot/diversity_aware_sampler_comparison_summary.json",
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity_diversity_aware.json",
+        "pairing_strategy": "diversity_aware",
+        "diversity_weight": 1.0,
+        "matching_strategy": "diversity_aware",
+        "reset_buffer": true
+      }
+    },
+    {
+      "name": "diverse_ot_pairing",
+      "config": "configs/sampler_compare_diverse.json",
+      "criteria": {
+        "min_frontier_pool_entropy": 1.0,
+        "min_coverage_entropy_delta": 0.0,
+        "require_primary_difference_not_same_bucket": true,
+        "require_checkpoint_compatibility": true
+      },
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity_ot.json"
+      },
+      "overrides": {
+        "run_name": "flow_eval_protocol_ot_ot",
+        "buffer_dir": "data/buffers/flow_eval_protocol_ot_ot",
+        "summary_path": "runs/flow_eval_protocol_ot/ot_sampler_comparison_summary.json",
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity_ot.json",
+        "pairing_strategy": "ot",
+        "matching_strategy": "diversity_aware",
+        "diversity_weight": 1.0,
+        "reset_buffer": true
+      }
+    }
+  ]
+}
