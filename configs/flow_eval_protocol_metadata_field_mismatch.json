@@ -1,0 +1,66 @@
+{
+  "protocol_name": "flow_eval_protocol_metadata_field_mismatch",
+  "summary_path": "runs/flow_eval_protocol_metadata_field_mismatch/flow_eval_protocol_summary.json",
+  "scenarios": [
+    {
+      "name": "training_config_hash_mismatch",
+      "config": "configs/sampler_compare_smoke.json",
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json"
+      },
+      "criteria": {
+        "require_checkpoint_compatibility": true,
+        "require_checkpoint_metadata_mode": true
+      },
+      "overrides": {
+        "run_name": "metadata_field_mismatch_training_config_hash",
+        "buffer_dir": "data/buffers/metadata_field_mismatch_training_config_hash",
+        "summary_path": "runs/flow_eval_protocol_metadata_field_mismatch/training_config_hash_mismatch.json",
+        "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json",
+        "reset_buffer": true
+      }
+    },
+    {
+      "name": "provenance_hash_mismatch",
+      "config": "configs/sampler_compare_smoke.json",
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json"
+      },
+      "criteria": {
+        "require_checkpoint_compatibility": true,
+        "require_checkpoint_metadata_mode": true
+      },
+      "overrides": {
+        "run_name": "metadata_field_mismatch_provenance_hash",
+        "buffer_dir": "data/buffers/metadata_field_mismatch_provenance_hash",
+        "summary_path": "runs/flow_eval_protocol_metadata_field_mismatch/provenance_hash_mismatch.json",
+        "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/diverse_linear_velocity.json",
+        "reset_buffer": true
+      }
+    },
+    {
+      "name": "input_fingerprints_mismatch",
+      "config": "configs/sampler_compare_smoke.json",
+      "expected_checkpoints": {
+        "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json"
+      },
+      "criteria": {
+        "require_checkpoint_compatibility": true,
+        "require_checkpoint_metadata_mode": true
+      },
+      "overrides": {
+        "run_name": "metadata_field_mismatch_input_fingerprints",
+        "buffer_dir": "data/buffers/metadata_field_mismatch_input_fingerprints",
+        "summary_path": "runs/flow_eval_protocol_metadata_field_mismatch/input_fingerprints_mismatch.json",
+        "scorer_checkpoint": "artifacts/scorer/diverse_linear_scorer.json",
+        "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json",
+        "reset_buffer": true
+      }
+    }
+  ]
+}

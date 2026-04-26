@@ -4,14 +4,13 @@
 
 ## 当前处于什么阶段
 
-项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold、flow-guided sampler scaffold、flow diagnostics scaffold、sampler comparison scaffold、run metadata scaffold、candidate diversity scaffold、flow eval protocol scaffold、diversity-aware sampler scaffold、thresholded eval protocol scaffold、multisplit eval protocol scaffold，以及 checkpoint metadata-aware eval protocol scaffold。当前已经补了 checkpoint guardrail failure smoke；下一步是更原则化 matching、更细 metadata/fingerprint mismatch case 和真正 seed 维度。
+项目已经完成第一版代码骨架、scorer 训练/评估闭环、flow pair scaffold、flow trainer scaffold、flow-guided sampler scaffold、flow diagnostics scaffold、sampler comparison scaffold、run metadata scaffold、candidate diversity scaffold、flow eval protocol scaffold、diversity-aware sampler scaffold、thresholded eval protocol scaffold、multisplit eval protocol scaffold、checkpoint metadata-aware eval protocol scaffold，以及 metadata field mismatch protocol；下一步是真正 seed 维度和更原则化 matching。
 
 ## 现在最重要的事情
 
-1. 设计更原则化的 diversity-aware matching 或 OT pairing
-2. 增加真正 seed 维度，而不只是 deterministic config sweep
-3. 扩展 protocol 对 metadata mismatch / fingerprint mismatch 的更细 failure case
-4. 进一步配置化 synthetic solver 成功率和 error distribution
+1. 增加真正 seed 维度，而不只是 deterministic config sweep
+2. 设计更原则化的 diversity-aware matching 或 OT pairing
+3. 进一步配置化 synthetic solver 成功率和 error distribution
 
 ## 最近已经做了什么
 
@@ -118,6 +117,10 @@
 - 增加 checkpoint guardrail negative smoke：expected smoke checkpoint vs actual diverse checkpoint 会稳定失败
 - 增加 EXP-0016
 - 测试扩展到 36 个并通过
+- 重新训练 smoke scorer/flow checkpoints 以包含 checkpoint_metadata
+- 增加 metadata field mismatch protocol：验证细粒度字段级别 mismatch 检测
+- 增加 EXP-0018
+- 测试扩展到 41 个并通过
 
 ## 接下来最推荐的动作
 
@@ -141,4 +144,4 @@
 
 ## 当前上下文一句话
 
-项目已完成 `Phase 0`、Phase 1 scorer 链路、Phase 3 candidate diversity scaffold、flow eval protocol scaffold、diversity-aware sampler scaffold、thresholded eval protocol scaffold、multisplit eval protocol scaffold 和 checkpoint metadata-aware eval protocol scaffold，下一步是 diversity-aware matching / OT pairing 与真正 seed protocol。
+项目已完成 `Phase 0`、Phase 1 scorer 链路、Phase 3 candidate diversity scaffold、flow eval protocol scaffold、diversity-aware sampler scaffold、thresholded eval protocol scaffold、multisplit eval protocol scaffold、checkpoint metadata-aware eval protocol scaffold 和 metadata field mismatch protocol，下一步是真正 seed protocol 和 diversity-aware matching / OT pairing。

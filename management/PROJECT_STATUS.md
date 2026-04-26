@@ -129,18 +129,21 @@
 - smoke/multisplit protocol 优先校验 checkpoint 内部 metadata，缺失时才回退到路径级检查
 - 增加 EXP-0015 实验报告
 - 测试扩展到 36 个
+- 重新训练 smoke scorer/flow checkpoints 以包含 checkpoint_metadata
+- 增加 metadata field mismatch protocol：验证细粒度字段级别 mismatch 检测
+- 增加 EXP-0018 实验报告
+- 测试扩展到 41 个
 
 ## 正在进行
 
-- checkpoint metadata-aware eval protocol scaffold 已可交接，guardrail failure smoke 已验证，下一步是更原则化 matching 和真正 seed 维度
+- metadata field mismatch protocol 已验证，下一步是真正 seed 维度和更原则化 matching
 
 ## 下一步
 
-1. 设计更原则化的 diversity-aware matching 或 OT pairing
-2. 增加真正 seed 维度，而不只是 deterministic config sweep
+1. 增加真正 seed 维度，而不只是 deterministic config sweep
+2. 设计更原则化的 diversity-aware matching 或 OT pairing
 3. 进一步配置化 synthetic solver 成功率和 error distribution
-4. 扩展 protocol 对 metadata / fingerprint mismatch 的更细 failure cases
-5. 再考虑 PyTorch MLP velocity field
+4. 再考虑 PyTorch MLP velocity field
 
 ## 当前判断
 
@@ -166,12 +169,13 @@
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke_learned.json`：可输出 `sampler_type=flow_guided`，`flow_integration_steps=3`，sampled blueprints 4 条，mean guidance shift 约 5.48283
 - `PYTHONPATH=src python scripts/compare_samplers.py --config configs/sampler_compare_smoke.json`：可输出 replay/flow-guided 同链路 comparison，当前 smoke 下两者 frontier alignment 都为 1.0，coverage entropy 都为 -0.0
 - `PYTHONPATH=src python scripts/compare_samplers.py --config configs/sampler_compare_diverse.json`：可输出 richer comparison；frontier pool 覆盖 `calendar/logistics/travel` 和 call depth `1/3`，replay coverage entropy 约 1.082，flow-guided coverage entropy 为 -0.0，primary difference 为 `domain_mix`
-- `pytest -q`：36 passed
+- `pytest -q`：41 passed
 - `PYTHONPATH=src python scripts/train_diverse_pipeline.py --config configs/diverse_training_pipeline.json`：可训练 diverse scorer 和 diverse flow checkpoint，并写入 `checkpoint_metadata`
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_smoke.json`：可聚合 4 个 scenarios；`diverse_retrained` 与 `diverse_retrained_diverse_flow` 的 compatibility mode 为 `checkpoint_metadata`；protocol `passed=true`，`violations=[]`
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_multisplit.json`：可展开 3 个 guarded diverse variants；3 个 scenario 的 compatibility mode 均为 `checkpoint_metadata`；protocol `passed=true`，`violations=[]`，`guarded_diverse_round1_n12` 保留 same-bucket flag
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_checkpoint_guardrail.json`：故意错配 expected smoke checkpoint 与 actual diverse checkpoint；protocol `passed=false`，并给出 `require_checkpoint_compatibility` 与 `require_checkpoint_metadata_mode` violation
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_checkpoint_metadata_guardrail.json`：expected scorer checkpoint 保持一致、expected flow checkpoint 指向旧 smoke artifact；protocol 因 expected flow checkpoint 缺 metadata 而回退到 `path` mode，并报告 `matched_fields=["scorer_checkpoint.path"]`、`mismatched_fields=["flow_checkpoint.path"]`
+- `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_metadata_field_mismatch.json`：三个 scenario 均在 `checkpoint_metadata` mode 下检测到细粒度字段 mismatch（run_name、training_config_hash、provenance_hash、input_fingerprints）；protocol `passed=false`
 - checkpoint compatibility：smoke retrained scenarios 与 multisplit scenarios 均 checked 且 compatible，且已比较 training config hash / provenance hash / input fingerprints
 - 关键 summary JSON 已包含 `metadata.config`、`metadata.git.commit`、`metadata.git.dirty` 和 `metadata.command`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.run_name`
