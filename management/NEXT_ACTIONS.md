@@ -4,15 +4,15 @@
 
 ### A 级
 
-- 设计更原则化的 diversity-aware matching 或 OT pairing
-- 增加真正 seed 维度，而不只是 deterministic config sweep
-- 扩展 protocol 对 metadata mismatch / fingerprint mismatch 的更细 failure case
+- 考虑实现 OT pairing 或 bucket-wise OT（全局最优配对）
+- 增加更多 diversity 维度（menu size、constraint count 等）
+- 进一步配置化 synthetic solver 成功率和 error distribution
 
 ### B 级
 
 - 补充 flow 模块诊断文档
-- 进一步配置化 synthetic solver 成功率和 error distribution
 - 扩展 metadata 到独立 `run_metadata.json`
+- 增加 diversity_weight 的自适应调整
 
 ### C 级
 
@@ -62,7 +62,14 @@
 8. protocol 覆盖 deterministic multisplit scenarios：已初步完成
 9. protocol 支持 checkpoint compatibility：已初步完成
 10. checkpoint metadata / fingerprint：已完成
-11. protocol 覆盖真正 seed 维度
+11. protocol 覆盖真正 seed 维度：已完成
+12. diversity-aware pairing / matching：已完成
+
+下一组目标：
+
+1. OT pairing 或 bucket-wise OT 实现
+2. 更多 diversity 维度（menu size、constraint count）
+3. synthetic solver 成功率和 error distribution 配置化
 
 已完成的追溯性标准：
 
