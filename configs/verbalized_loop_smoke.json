@@ -1,0 +1,20 @@
+{
+  "buffer_path": "runs/verbalized_loop_smoke/buffer.jsonl",
+  "output_path": "runs/verbalized_loop_smoke/summary.json",
+  "rounds": 3,
+  "tasks_per_round": 10,
+  "sample_count": 5,
+  "baseline_generation": {
+    "domains": ["travel", "finance", "calendar"],
+    "tool_names": ["search", "calculate", "lookup"],
+    "menu_size": 3,
+    "max_call_depth": 2,
+    "multi_call_every": 5,
+    "constraint_density": 0.2,
+    "ambiguity_every": 0,
+    "variant_count": 1
+  },
+  "flow_checkpoint": "runs/diverse_large/flow_checkpoint.json",
+  "flow_integration_steps": 3,
+  "matching_strategy": "greedy"
+}
