@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成，以及 flow diagnostics smoke。
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke，以及 sampler comparison smoke。
 
 ## 登记格式
 
@@ -19,3 +19,4 @@
 | EXP-0005 | 2026-04-26 | flow trainer smoke | `configs/flow_train_smoke.json` | latent pairs 可转成 flow training records，并训练线性速度场 checkpoint | `experiments/reports/EXP-0005_flow_trainer_smoke.md` |
 | EXP-0006 | 2026-04-26 | flow-guided sampler smoke | `configs/smoke_learned.json` | 主 curriculum 脚本可加载 flow checkpoint，并输出 flow-guided samples 与 trajectory diagnostics | `experiments/reports/EXP-0006_flow_guided_sampler_smoke.md` |
 | EXP-0007 | 2026-04-26 | flow diagnostics smoke | `configs/flow_train_smoke.json` | flow trainer 可输出 train/eval diagnostics，trajectory 可导出为 JSONL | `experiments/reports/EXP-0007_flow_diagnostics_smoke.md` |
+| EXP-0008 | 2026-04-26 | sampler comparison smoke | `configs/sampler_compare_smoke.json` | 多步 flow-guided sampler 与 frontier replay 可在同一链路下对比，当前 smoke 指标相同 | `experiments/reports/EXP-0008_sampler_comparison_smoke.md` |

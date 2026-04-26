@@ -34,6 +34,7 @@ def sample_flow_guided_blueprints(
     count: int,
     round_id: int,
     step_size: float = 0.5,
+    integration_steps: int = 1,
 ) -> list[TaskBlueprint]:
     if not source_pool or not frontier_pool or count <= 0:
         return []
@@ -44,7 +45,13 @@ def sample_flow_guided_blueprints(
         (blueprint, encoder.encode(blueprint)) for blueprint, _ in frontier_pool
     ]
     for idx, (source_blueprint, _) in enumerate(islice(cycle(source_pool), count)):
-        guided_latent = _guided_step(source_blueprint, velocity_field, encoder, step_size)
+        guided_latent = _integrate_guided_latent(
+            source_blueprint,
+            velocity_field,
+            encoder,
+            step_size,
+            integration_steps,
+        )[-1]
         matched = min(
             frontier_candidates,
             key=lambda candidate: _latent_distance(guided_latent, candidate[1]),
@@ -57,6 +64,22 @@ def sample_flow_guided_blueprints(
             )
         )
     return samples
+
+
+def integrate_flow_guided_latent(
+    blueprint: TaskBlueprint,
+    velocity_field: LinearVelocityField,
+    step_size: float = 0.5,
+    integration_steps: int = 1,
+) -> list[list[float]]:
+    encoder = BlueprintEncoder(latent_dim=velocity_field.output_dim)
+    return _integrate_guided_latent(
+        blueprint,
+        velocity_field,
+        encoder,
+        step_size,
+        integration_steps,
+    )
 
 
 def trajectory_diagnostics(
@@ -76,25 +99,49 @@ def trajectory_diagnostics(
     }
 
 
-def _guided_step(
+def _integrate_guided_latent(
     blueprint: TaskBlueprint,
     velocity_field: LinearVelocityField,
     encoder: BlueprintEncoder,
     step_size: float,
+    integration_steps: int,
+) -> list[list[float]]:
+    if integration_steps <= 0:
+        raise ValueError("integration_steps must be positive")
+    current = encoder.encode(blueprint)
+    path = [current]
+    per_step_size = step_size / integration_steps
+    for step_idx in range(integration_steps):
+        u = (step_idx + 1) / (integration_steps + 1)
+        velocity = _predict_velocity(
+            current,
+            velocity_field,
+            round_id=blueprint.round_id,
+            u=u,
+        )
+        current = [
+            value + per_step_size * delta
+            for value, delta in zip(current, velocity, strict=True)
+        ]
+        path.append(current)
+    return path
+
+
+def _predict_velocity(
+    latent: list[float],
+    velocity_field: LinearVelocityField,
+    round_id: int,
+    u: float,
 ) -> list[float]:
-    model_vector = encoder.encode(blueprint)
     feature_record = FlowTrainingRecord(
         sample_id="preview",
         pair_id="preview",
-        round_id=blueprint.round_id,
-        u=0.5,
-        z_u=model_vector,
-        target_velocity=[0.0 for _ in model_vector],
+        round_id=round_id,
+        u=u,
+        z_u=latent,
+        target_velocity=[0.0 for _ in latent],
     )
-    velocity = velocity_field.predict(feature_record)
-    return [
-        value + step_size * delta for value, delta in zip(model_vector, velocity, strict=True)
-    ]
+    return velocity_field.predict(feature_record)
 
 
 def _blueprint_vector(blueprint: TaskBlueprint) -> list[float]:

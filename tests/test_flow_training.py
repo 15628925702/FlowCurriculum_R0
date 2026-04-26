@@ -4,6 +4,7 @@ from flowcurriculum_r0.flow import (
     build_flow_trajectory_records,
     flow_diagnostics,
     flow_mse,
+    integrate_flow_guided_latent,
     sample_flow_guided_blueprints,
     split_flow_records_by_pair,
     trajectory_diagnostics,
@@ -49,12 +50,37 @@ def test_flow_guided_sampler_returns_frontier_matched_blueprints() -> None:
         velocity_field=model,
         count=2,
         round_id=5,
+        integration_steps=3,
     )
     diagnostics = trajectory_diagnostics([(source_blueprint, 0.2)], samples)
+    path = integrate_flow_guided_latent(
+        source_blueprint,
+        model,
+        step_size=0.5,
+        integration_steps=3,
+    )
 
     assert len(samples) == 2
     assert samples[0].round_id == 5
+    assert len(path) == 4
+    assert len(path[-1]) == model.output_dim
     assert diagnostics["mean_guidance_shift"] >= 0.0
+
+
+def test_flow_guided_integration_rejects_non_positive_steps() -> None:
+    records = build_flow_training_records([_pair_16d()], steps_per_pair=3)
+    model = LinearVelocityField.fit(records, epochs=10, learning_rate=0.01)
+
+    try:
+        integrate_flow_guided_latent(
+            _blueprint("source", 1, 1, 0.1, 0.9),
+            model,
+            integration_steps=0,
+        )
+    except ValueError as exc:
+        assert "integration_steps" in str(exc)
+    else:
+        raise AssertionError("Expected integration_steps validation error")
 
 
 def test_flow_split_diagnostics_and_trajectory_records_round_trip() -> None:

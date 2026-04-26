@@ -4,15 +4,15 @@
 
 ### A 级
 
-- 增加多步 latent integration scaffold
-- 增加 flow-guided sampler 与 frontier replay 的对比报告
 - 增加更严格的 flow eval protocol
+- 增加更丰富的 frontier pool 和 candidate diversity
+- 给 `runs/` 输出增加 run metadata
 
 ### B 级
 
 - 补充 flow 模块诊断文档
-- 给 `runs/` 输出增加 run metadata
 - 给 baseline 领域/工具菜单做配置化
+- 增加 sampler comparison 差异解释字段
 
 ### C 级
 
@@ -44,8 +44,14 @@
 2. velocity norm / smoothness 可输出
 3. trajectory 可导出为可检查 JSONL
 
-下一组完成标准：
+以下 3 条已完成：
 
 1. 多步 latent integration 可运行
 2. flow-guided sampler 与 frontier replay 可同链路对比
 3. 对比报告记录 sampled blueprint、frontier alignment、coverage 和 trajectory 指标
+
+下一组完成标准：
+
+1. flow eval protocol 不只依赖 smoke split
+2. frontier pool 至少能产生跨 domain / difficulty 的 candidate diversity
+3. runs 输出包含 config、git commit、command metadata

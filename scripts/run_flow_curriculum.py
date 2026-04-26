@@ -70,6 +70,7 @@ def main() -> None:
             count=int(config["sample_count"]),
             round_id=round_id + 1,
             step_size=float(config.get("flow_step_size", 0.5)),
+            integration_steps=int(config.get("flow_integration_steps", 1)),
         )
     else:
         samples = sample_frontier_blueprints(
@@ -89,6 +90,7 @@ def main() -> None:
         "tasks": len(all_tasks),
         "sampler_type": sampler_type,
         "scorer_type": config.get("scorer_type", "heuristic"),
+        "flow_integration_steps": int(config.get("flow_integration_steps", 0)),
         "source_pool": len(source_pool),
         "frontier_pool": len(frontier_pool),
         "sampled_blueprints": len(samples),

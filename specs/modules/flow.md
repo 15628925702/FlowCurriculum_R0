@@ -27,6 +27,7 @@
 - `scripts/train_flow.py`
 - `scripts/export_flow_trajectory.py`
 - `scripts/run_flow_curriculum.py`
+- `scripts/compare_samplers.py`
 
 ## 输入
 
@@ -101,20 +102,39 @@ target_velocity = W [z_u, u] + b
 `run_flow_curriculum.py` 支持两种 sampler：
 
 - 默认 `sampler_type=frontier_replay`：直接循环采样 frontier pool
-- `sampler_type=flow_guided`：加载 `flow_checkpoint`，对 source blueprint latent 做一步 velocity guidance，再匹配最近的 frontier blueprint
+- `sampler_type=flow_guided`：加载 `flow_checkpoint`，对 source blueprint latent 做 velocity guidance，再匹配最近的 frontier blueprint
 
 当前 flow-guided sampler 不直接解码生成新 blueprint，而是：
 
 1. 用 `BlueprintEncoder(latent_dim=velocity_field.output_dim)` 编码 source blueprint
 2. 构造 preview `FlowTrainingRecord`
 3. 调用 `LinearVelocityField.predict`
-4. 按 `flow_step_size` 做一步 latent movement
+4. 按 `flow_step_size` 和 `flow_integration_steps` 做多步 latent movement
 5. 在 frontier pool 中选取与 guided latent 最近的 blueprint
+
+`integrate_flow_guided_latent` 可直接返回多步 latent path，当前用于 smoke 检查，不做 blueprint decode。
+
+## 当前 sampler comparison scaffold
+
+`compare_samplers.py` 在同一组 baseline/scorer/source/frontier pools 上比较：
+
+- `frontier_replay`
+- `flow_guided`
+
+输出到 `runs/<run_name>/sampler_comparison_summary.json`，记录：
+
+- sampled blueprint 数量
+- sampled task IDs
+- sampled domains
+- frontier alignment
+- coverage entropy
+- trajectory guidance shift
 
 当前主脚本输出：
 
 - `sampler_type`
 - `scorer_type`
+- `flow_integration_steps`
 - `trajectory.mean_guidance_shift`
 - `trajectory.max_guidance_shift`
 
@@ -125,12 +145,13 @@ target_velocity = W [z_u, u] + b
 - 还不是多步 ODE/SDE trajectory sampler
 - flow split 当前是 deterministic pair-level split，不是正式实验协议
 - flow-guided sampler 当前只做 frontier candidate matching，不做 blueprint decoder
+- 当前 smoke 对比可能与 frontier replay 选中同一类 frontier candidates，不能解读为 flow 优势
 - 当前 latent encoder 是 deterministic scaffold
 - 当前 learned scorer 仍是 smoke 级线性基线
 
 ## 下一步
 
 - 增加更严格的 flow eval protocol
-- 增加多步 latent integration scaffold
-- 增加 flow-guided sampler 与 frontier replay 的对比报告
+- 增加更丰富的 frontier pool 和 candidate diversity
+- 增加 run metadata
 - 后续可替换为 PyTorch MLP velocity field

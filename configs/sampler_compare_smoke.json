@@ -1,0 +1,19 @@
+{
+  "run_name": "smoke_compare",
+  "round_id": 1,
+  "rounds": 3,
+  "task_count": 9,
+  "sample_count": 4,
+  "latent_dim": 16,
+  "source_quantile": 0.4,
+  "frontier_quantile": 0.3,
+  "frontier_threshold": 0.0,
+  "buffer_dir": "data/buffers/smoke_compare",
+  "scorer_type": "learned",
+  "scorer_checkpoint": "artifacts/scorer/smoke_linear_scorer.json",
+  "flow_checkpoint": "artifacts/flow/smoke_linear_velocity.json",
+  "flow_step_size": 0.5,
+  "flow_integration_steps": 3,
+  "summary_path": "runs/smoke_compare/sampler_comparison_summary.json",
+  "reset_buffer": true
+}

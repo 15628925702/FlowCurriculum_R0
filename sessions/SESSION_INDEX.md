@@ -16,3 +16,4 @@
 - 2026-04-26：Phase 3 flow trainer scaffold
 - 2026-04-26：Phase 3 flow-guided sampler scaffold
 - 2026-04-26：Phase 3 flow diagnostics scaffold
+- 2026-04-26：Phase 3 sampler comparison scaffold
