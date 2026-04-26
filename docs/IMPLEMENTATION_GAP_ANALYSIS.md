@@ -10,9 +10,9 @@
 
 ## 当前完成度判断
 
-按工程执行计划口径：约 `52%`。
+按工程执行计划口径：约 `53%`。
 
-按论文级方案口径：约 `35%`。
+按论文级方案口径：约 `36%`。
 
 差异原因：当前仓库已经把 Phase 0-3 的低风险 scaffold 跑通，包括 scorer、blueprint latent pair、flow trainer、flow-guided sampler、diagnostics、sampler comparison、run metadata、candidate diversity、第一版 flow eval protocol、diverse retraining、sampler-level diversity guard、checkpoint metadata/fingerprint、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、configurable solver、large scale validation 和 MLP velocity field。但 PDF 里的正式方案还要求真实 Tool-R0 风格 Generator/Solver/Verifier/GRPO、conditional flow with h_t、严格实验、消融和可视化，这些还没有完成。
 
@@ -24,7 +24,7 @@
 | Phase 1 | 可控 Tool-R0 baseline、buffer、错误分类、blueprint | synthetic baseline 已跑通；还不是真实 Generator/Solver/Verifier；已配置化 solver success_rate 和 error_distribution | 60% |
 | Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；仍是线性 smoke，无 pass@K 多采样、无 ranking loss | 45% |
 | Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field 已有；无 conditional h_t | 75% |
-| Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；未接真实 Generator、Verifier、GRPO | 20% |
+| Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；verbalized curriculum 脚本可端到端运行；未接真实 Generator、Verifier、GRPO | 25% |
 | Phase 5 | 主实验、消融、相图、论文图 | 只有 smoke reports；无正式 benchmark/ablation/phase portrait | 5% |
 | Phase 6 | 高阶扩展判断 | 未开始 | 0% |
 
@@ -53,6 +53,7 @@
 - diversity penalty 已扩展到 4 个维度：domain、call_depth、menu_size、constraint_count。
 - synthetic solver 可配置 success_rate 和 error_distribution。
 - blueprint verbalization 可将 TaskBlueprint 转换为自然语言任务描述。
+- verbalized curriculum 脚本可端到端运行并输出 prompts.jsonl。
 
 ## 主要缺口
 
