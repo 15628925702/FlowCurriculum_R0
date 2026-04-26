@@ -179,6 +179,9 @@
 - 增加 `verbalize_blueprint()` 和 `create_task_prompt()`
 - 增加 3 个 verbalizer 单元测试
 - 测试扩展到 46 个
+- 增加 `scripts/run_verbalized_curriculum.py`
+- 增加 `configs/verbalized_smoke.json`
+- verbalized curriculum 可端到端运行并输出 prompts.jsonl
 
 ## 正在进行
 
@@ -226,7 +229,7 @@
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_diversity_aware.json`：diversity-aware pairing + matching 将 coverage entropy delta 从 -1.082 改善到 -0.042
 - `PYTHONPATH=src python scripts/train_diverse_pipeline.py --config configs/diverse_training_pipeline_ot.json`：可训练 OT flow checkpoint，all MSE 约 1.66
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_ot.json`：OT pairing + diversity-aware matching 达到 -0.042，与 diversity-aware pairing 相同
-- checkpoint compatibility：smoke retrained scenarios 与 multisplit scenarios 均 checked 且 compatible，且已比较 training config hash / provenance hash / input fingerprints
+- `PYTHONPATH=src python scripts/run_verbalized_curriculum.py configs/verbalized_smoke.json`：可输出 5 条 verbalized prompts，每条包含 prompt、task_id、round_id 和 metadata
 - 关键 summary JSON 已包含 `metadata.config`、`metadata.git.commit`、`metadata.git.dirty` 和 `metadata.command`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.run_name`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.training_config_hash`
