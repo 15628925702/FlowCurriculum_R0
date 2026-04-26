@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching、OT pairing、extended diversity dimensions、configurable solver，以及大规模 pairing 对比实验。
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching、OT pairing、extended diversity dimensions、configurable solver、大规模 pairing 对比实验、MLP velocity field 和 blueprint verbalization smoke。
 
 ## 登记格式
 
@@ -37,3 +37,4 @@
 | EXP-0023 | 2026-04-26 | configurable solver | `configs/configurable_solver_smoke.json` | 配置化 success_rate 和 error_distribution，实际成功率 0.72（配置 0.7） | `experiments/reports/EXP-0023_configurable_solver.md` |
 | EXP-0024 | 2026-04-26 | large scale pairing comparison | `configs/flow_eval_protocol_large_scale.json` | OT pairing 在大规模下显著优于 diversity-aware 和 nearest，coverage entropy delta 改善 98.3% | `experiments/reports/EXP-0024_large_scale_pairing_comparison.md` |
 | EXP-0025 | 2026-04-26 | MLP velocity field | `configs/mlp_flow_smoke.json` | 实现 MLP velocity field，train MSE 改善 36%，但在小数据集上过拟合（eval MSE 退化 182%） | `experiments/reports/EXP-0025_mlp_velocity_field.md` |
+| EXP-0026 | 2026-04-26 | blueprint verbalization smoke | 单元测试 | blueprint-to-prompt 转换可运行，基于 domain 的模板映射工作正常 | `experiments/reports/EXP-0026_blueprint_verbalization_smoke.md` |
