@@ -137,15 +137,23 @@
 - 增加 seeded protocol：使用真正 random seed 维度进行 sweep
 - 增加 EXP-0019 实验报告
 - 测试保持 41 个通过
+- 实现 `diversity_aware_pairing` 和 `_match_frontier_candidate_diversity_aware`
+- 增加 `pairing_strategy` 和 `matching_strategy` 配置支持
+- 增加 `diversity_weight` 参数控制 diversity penalty
+- 增加 `configs/diverse_training_pipeline_diversity_aware.json`
+- 增加 `configs/flow_eval_protocol_diversity_aware.json`
+- diversity-aware pairing + matching 将 coverage entropy delta 从 -1.082 改善到 -0.042
+- 增加 EXP-0020 实验报告
+- 测试扩展到 42 个
 
 ## 正在进行
 
-- metadata field mismatch protocol 已验证，下一步是真正 seed 维度和更原则化 matching
+- diversity-aware matching 已验证，改善幅度约 96%，但仍未完全解决 coverage entropy drop
 
 ## 下一步
 
-1. 增加真正 seed 维度，而不只是 deterministic config sweep
-2. 设计更原则化的 diversity-aware matching 或 OT pairing
+1. 考虑实现 OT pairing 或 bucket-wise OT
+2. 增加更多 diversity 维度（menu size、constraint count 等）
 3. 进一步配置化 synthetic solver 成功率和 error distribution
 4. 再考虑 PyTorch MLP velocity field
 
@@ -160,7 +168,7 @@
 
 ## 验证结果
 
-- `pytest -q`：34 passed
+- `pytest -q`：42 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label
@@ -180,6 +188,9 @@
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_checkpoint_guardrail.json`：故意错配 expected smoke checkpoint 与 actual diverse checkpoint；protocol `passed=false`，并给出 `require_checkpoint_compatibility` 与 `require_checkpoint_metadata_mode` violation
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_checkpoint_metadata_guardrail.json`：expected scorer checkpoint 保持一致、expected flow checkpoint 指向旧 smoke artifact；protocol 因 expected flow checkpoint 缺 metadata 而回退到 `path` mode，并报告 `matched_fields=["scorer_checkpoint.path"]`、`mismatched_fields=["flow_checkpoint.path"]`
 - `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_metadata_field_mismatch.json`：三个 scenario 均在 `checkpoint_metadata` mode 下检测到细粒度字段 mismatch（run_name、training_config_hash、provenance_hash、input_fingerprints）；protocol `passed=false`
+- `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_seeded.json`：3 个 seed 产生不同 frontier pool entropy（1.36 到 1.70）和 primary difference
+- `PYTHONPATH=src python scripts/train_diverse_pipeline.py --config configs/diverse_training_pipeline_diversity_aware.json`：可训练 diversity-aware flow checkpoint，all MSE 约 1.66
+- `PYTHONPATH=src python scripts/eval_flow_protocol.py --config configs/flow_eval_protocol_diversity_aware.json`：diversity-aware pairing + matching 将 coverage entropy delta 从 -1.082 改善到 -0.042
 - checkpoint compatibility：smoke retrained scenarios 与 multisplit scenarios 均 checked 且 compatible，且已比较 training config hash / provenance hash / input fingerprints
 - 关键 summary JSON 已包含 `metadata.config`、`metadata.git.commit`、`metadata.git.dirty` 和 `metadata.command`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.run_name`

@@ -62,40 +62,73 @@ def sample_flow_guided_blueprints(
     step_size: float = 0.5,
     integration_steps: int = 1,
     diversify_by: str | None = None,
+    matching_strategy: str = "greedy",
+    diversity_weight: float = 1.0,
 ) -> list[TaskBlueprint]:
     if not source_pool or not frontier_pool or count <= 0:
         return []
     if diversify_by not in {None, "domain"}:
         raise ValueError(f"Unsupported flow-guided diversify_by: {diversify_by}")
+    if matching_strategy not in {"greedy", "diversity_aware"}:
+        raise ValueError(f"Unsupported matching_strategy: {matching_strategy}")
 
     samples = []
     encoder = BlueprintEncoder(latent_dim=velocity_field.output_dim)
     frontier_candidates = [
         (blueprint, encoder.encode(blueprint)) for blueprint, _ in frontier_pool
     ]
-    used_domains: set[str] = set()
-    for idx, (source_blueprint, _) in enumerate(islice(cycle(source_pool), count)):
-        guided_latent = _integrate_guided_latent(
-            source_blueprint,
-            velocity_field,
-            encoder,
-            step_size,
-            integration_steps,
-        )[-1]
-        matched = _match_frontier_candidate(
-            guided_latent,
-            frontier_candidates,
-            used_domains,
-            diversify_by,
-        )[0]
-        used_domains.add(matched.domain)
-        samples.append(
-            replace(
-                matched,
-                task_id=f"flow-guided-r{round_id}-{idx:04d}",
-                round_id=round_id,
+
+    if matching_strategy == "diversity_aware":
+        matched_domains: dict[str, int] = {}
+        matched_depths: dict[int, int] = {}
+        for idx, (source_blueprint, _) in enumerate(islice(cycle(source_pool), count)):
+            guided_latent = _integrate_guided_latent(
+                source_blueprint,
+                velocity_field,
+                encoder,
+                step_size,
+                integration_steps,
+            )[-1]
+            matched = _match_frontier_candidate_diversity_aware(
+                guided_latent,
+                frontier_candidates,
+                matched_domains,
+                matched_depths,
+                diversity_weight,
+            )[0]
+            matched_domains[matched.domain] = matched_domains.get(matched.domain, 0) + 1
+            matched_depths[matched.call_depth] = matched_depths.get(matched.call_depth, 0) + 1
+            samples.append(
+                replace(
+                    matched,
+                    task_id=f"flow-guided-r{round_id}-{idx:04d}",
+                    round_id=round_id,
+                )
             )
-        )
+    else:
+        used_domains: set[str] = set()
+        for idx, (source_blueprint, _) in enumerate(islice(cycle(source_pool), count)):
+            guided_latent = _integrate_guided_latent(
+                source_blueprint,
+                velocity_field,
+                encoder,
+                step_size,
+                integration_steps,
+            )[-1]
+            matched = _match_frontier_candidate(
+                guided_latent,
+                frontier_candidates,
+                used_domains,
+                diversify_by,
+            )[0]
+            used_domains.add(matched.domain)
+            samples.append(
+                replace(
+                    matched,
+                    task_id=f"flow-guided-r{round_id}-{idx:04d}",
+                    round_id=round_id,
+                )
+            )
     return samples
 
 
@@ -118,6 +151,35 @@ def _match_frontier_candidate(
         candidates,
         key=lambda candidate: _latent_distance(guided_latent, candidate[1]),
     )
+
+
+def _match_frontier_candidate_diversity_aware(
+    guided_latent: list[float],
+    frontier_candidates: list[tuple[TaskBlueprint, list[float]]],
+    matched_domains: dict[str, int],
+    matched_depths: dict[int, int],
+    diversity_weight: float,
+) -> tuple[TaskBlueprint, list[float]]:
+    return min(
+        frontier_candidates,
+        key=lambda candidate: _adjusted_matching_cost(
+            guided_latent, candidate[0], candidate[1], matched_domains, matched_depths, diversity_weight
+        ),
+    )
+
+
+def _adjusted_matching_cost(
+    guided_latent: list[float],
+    frontier: TaskBlueprint,
+    frontier_latent: list[float],
+    matched_domains: dict[str, int],
+    matched_depths: dict[int, int],
+    diversity_weight: float,
+) -> float:
+    distance = _latent_distance(guided_latent, frontier_latent)
+    domain_penalty = matched_domains.get(frontier.domain, 0) * diversity_weight
+    depth_penalty = matched_depths.get(frontier.call_depth, 0) * diversity_weight * 0.5
+    return distance + domain_penalty + depth_penalty
 
 
 def integrate_flow_guided_latent(

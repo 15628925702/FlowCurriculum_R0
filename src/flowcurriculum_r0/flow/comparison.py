@@ -74,6 +74,8 @@ def run_sampler_comparison(config: dict[str, Any], root: Path) -> dict[str, Any]
         step_size=float(config.get("flow_step_size", 0.5)),
         integration_steps=int(config.get("flow_integration_steps", 1)),
         diversify_by=config.get("flow_guided_diversify_by"),
+        matching_strategy=config.get("matching_strategy", "greedy"),
+        diversity_weight=float(config.get("diversity_weight", 1.0)),
     )
     frontier_summary = sampler_summary(
         frontier_samples,

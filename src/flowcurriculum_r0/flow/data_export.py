@@ -6,7 +6,7 @@ from typing import Any
 from flowcurriculum_r0.blueprint import BlueprintEncoder
 from flowcurriculum_r0.buffer import TaskBuffer
 from flowcurriculum_r0.common.jsonl import append_jsonl, read_jsonl
-from flowcurriculum_r0.flow.pairing import nearest_pairing
+from flowcurriculum_r0.flow.pairing import diversity_aware_pairing, nearest_pairing
 from flowcurriculum_r0.flow.pool_builder import build_frontier_pool, build_source_pool
 from flowcurriculum_r0.flow.training_data import build_flow_training_records
 from flowcurriculum_r0.schemas import LatentPairRecord
@@ -29,7 +29,15 @@ def export_flow_pairs(config: dict[str, Any], root: Path) -> dict[str, Any]:
     source_pool = build_source_pool(scored, float(config["source_quantile"]))
     frontier_pool = build_frontier_pool(scored, float(config["frontier_quantile"]))
     encoder = BlueprintEncoder(latent_dim=int(config["latent_dim"]))
-    pairs = nearest_pairing(source_pool, frontier_pool, encoder, round_id=round_id)
+
+    pairing_strategy = config.get("pairing_strategy", "nearest")
+    if pairing_strategy == "diversity_aware":
+        diversity_weight = float(config.get("diversity_weight", 1.0))
+        pairs = diversity_aware_pairing(
+            source_pool, frontier_pool, encoder, round_id=round_id, diversity_weight=diversity_weight
+        )
+    else:
+        pairs = nearest_pairing(source_pool, frontier_pool, encoder, round_id=round_id)
 
     buffer.replace_latent_pairs(pairs)
 
@@ -43,6 +51,8 @@ def export_flow_pairs(config: dict[str, Any], root: Path) -> dict[str, Any]:
         "round_id": round_id,
         "scorer_type": config.get("scorer_type", "heuristic"),
         "scorer_checkpoint": config.get("scorer_checkpoint", ""),
+        "pairing_strategy": pairing_strategy,
+        "diversity_weight": config.get("diversity_weight", 1.0) if pairing_strategy == "diversity_aware" else None,
         "blueprints": len(blueprints),
         "source_pool": len(source_pool),
         "frontier_pool": len(frontier_pool),
