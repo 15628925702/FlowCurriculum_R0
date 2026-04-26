@@ -183,7 +183,7 @@
 - 代码已经能跑通多轮 `baseline -> blueprint -> scorer -> frontier pool -> sampler -> prompt`
 - 当前 scorer 和 flow 都是启发式占位，不能当成实验结论
 - flow trainer 已能从 latent pairs 训练线性速度场，主 curriculum 脚本已能加载 checkpoint 做多步 flow-guided frontier matching，flow diagnostics 已能输出 split metrics 和 trajectory JSONL，sampler comparison 已能同链路对比 replay 与 flow-guided，并输出差异解释字段；flow eval protocol 已能聚合多个 scenario、给出风险 flags，并执行 criteria pass/fail；sampler 已有第一版 domain diversity guard
-- 对照 `/root/方案2/设计文档/FlowCurriculum_R0_Blueprint.pdf`，当前工程执行计划完成度约 42%，论文级方案完成度约 29%，详见 `docs/IMPLEMENTATION_GAP_ANALYSIS.md`
+- 对照 `/root/方案2/设计文档/FlowCurriculum_R0_Blueprint.pdf`，当前工程执行计划完成度约 48%，论文级方案完成度约 32%，详见 `docs/IMPLEMENTATION_GAP_ANALYSIS.md`
 
 ## 验证结果
 
