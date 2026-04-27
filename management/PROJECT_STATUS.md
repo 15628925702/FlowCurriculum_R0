@@ -1,14 +1,14 @@
 # 项目状态
 
-最后更新时间：2026-04-26
+最后更新时间：2026-04-27
 
 ## 当前总状态
 
-状态：`checkpoint metadata-aware compatibility protocol 已跑通`
+状态：`MLP blueprint encoder 已实现并验证`
 
 ## 当前阶段
 
-阶段：`Phase 3 checkpoint metadata / fingerprint scaffold 完成`
+阶段：`Phase 3 混合 encoder 完成，准备实现 conditional flow`
 
 ## 已完成
 
@@ -194,10 +194,15 @@
 - curriculum evaluation 可输出综合指标：success rate、domain coverage、learning curve
 - 增加 `scripts/compare_curriculum_strategies.py`
 - strategy comparison 可对比 baseline_only、frontier_replay、flow_guided 三种策略
+- 实现 MLPBlueprintEncoder：离散 embedding + 连续 MLP
+- 增加 `scripts/train_mlp_encoder.py`
+- MLP encoder 输出 128-dim latent，支持 checkpoint 保存/加载
+- 增加 4 个 MLP encoder 单元测试
+- 测试扩展到 50 个
 
 ## 正在进行
 
-- Phase 5 正式实验和消融分析
+- Phase 3 conditional flow with h_t 实现
 
 ## 下一步
 
@@ -217,7 +222,7 @@
 
 ## 验证结果
 
-- `pytest -q`：46 passed
+- `pytest -q`：50 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label

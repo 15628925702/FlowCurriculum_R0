@@ -1,0 +1,7 @@
+{
+  "buffer_path": "data/buffers/smoke",
+  "encoder_checkpoint": "runs/smoke/mlp_encoder.json",
+  "latent_dim": 128,
+  "embed_dim": 16,
+  "hidden_dim": 64
+}
