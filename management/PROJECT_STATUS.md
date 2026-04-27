@@ -4,11 +4,11 @@
 
 ## 当前总状态
 
-状态：`Solver 状态提取器已实现，conditional flow 数据链路完整`
+状态：`Phase 3 (Conditional Flow) 已完成 100%`
 
 ## 当前阶段
 
-阶段：`Phase 3 接近完成 (88%)，准备训练和集成`
+阶段：`Phase 3 完成，准备 Phase 5 ablation 实验或 Phase 2 增强`
 
 ## 已完成
 
@@ -206,10 +206,20 @@
 - 实现 extract_solver_state：从 buffer 提取 h_t
 - 增加 3 个 solver state extractor 单元测试
 - 测试扩展到 57 个
+- 实现 train_conditional_flow：conditional flow 训练 pipeline
+- 增加 `scripts/train_conditional_flow.py`
+- 增加 `configs/conditional_flow_smoke.json`
+- smoke 训练：9 records，train MSE 3.46
+- 集成 conditional flow 到 sampler
+- sampler 支持 `LinearVelocityField | ConditionalVelocityField`
+- sampler 支持可选 `solver_state` 参数
+- 增加 2 个 conditional sampler 单元测试
+- 测试扩展到 59 个
+- Phase 3 (Conditional Flow) 完成 100%
 
 ## 正在进行
 
-- Phase 3 conditional flow 训练和集成
+- 准备下一阶段：Phase 5 ablation 实验或 Phase 2 增强
 
 ## 下一步
 

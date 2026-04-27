@@ -5,8 +5,9 @@ from dataclasses import replace
 from itertools import cycle, islice
 
 from flowcurriculum_r0.blueprint import BlueprintEncoder
+from flowcurriculum_r0.flow.conditional_velocity import ConditionalVelocityField
 from flowcurriculum_r0.flow.linear_velocity import LinearVelocityField
-from flowcurriculum_r0.schemas import FlowTrainingRecord, TaskBlueprint
+from flowcurriculum_r0.schemas import FlowTrainingRecord, SolverState, TaskBlueprint
 
 
 def sample_frontier_blueprints(
@@ -56,7 +57,7 @@ def _diversify_pool(
 def sample_flow_guided_blueprints(
     source_pool: list[tuple[TaskBlueprint, float]],
     frontier_pool: list[tuple[TaskBlueprint, float]],
-    velocity_field: LinearVelocityField,
+    velocity_field: LinearVelocityField | ConditionalVelocityField,
     count: int,
     round_id: int,
     step_size: float = 0.5,
@@ -64,6 +65,7 @@ def sample_flow_guided_blueprints(
     diversify_by: str | None = None,
     matching_strategy: str = "greedy",
     diversity_weight: float = 1.0,
+    solver_state: SolverState | None = None,
 ) -> list[TaskBlueprint]:
     if not source_pool or not frontier_pool or count <= 0:
         return []
@@ -73,7 +75,8 @@ def sample_flow_guided_blueprints(
         raise ValueError(f"Unsupported matching_strategy: {matching_strategy}")
 
     samples = []
-    encoder = BlueprintEncoder(latent_dim=velocity_field.output_dim)
+    latent_dim = velocity_field.output_dim if hasattr(velocity_field, 'output_dim') else velocity_field.latent_dim
+    encoder = BlueprintEncoder(latent_dim=latent_dim)
     frontier_candidates = [
         (blueprint, encoder.encode(blueprint)) for blueprint, _ in frontier_pool
     ]
@@ -88,6 +91,7 @@ def sample_flow_guided_blueprints(
                 encoder,
                 step_size,
                 integration_steps,
+                solver_state,
             )[-1]
             matched = _match_frontier_candidate_diversity_aware(
                 guided_latent,
@@ -115,6 +119,7 @@ def sample_flow_guided_blueprints(
                 encoder,
                 step_size,
                 integration_steps,
+                solver_state,
             )[-1]
             matched = min(
                 frontier_candidates,
@@ -136,6 +141,7 @@ def sample_flow_guided_blueprints(
                 encoder,
                 step_size,
                 integration_steps,
+                solver_state,
             )[-1]
             matched = _match_frontier_candidate(
                 guided_latent,
@@ -208,17 +214,20 @@ def _adjusted_matching_cost(
 
 def integrate_flow_guided_latent(
     blueprint: TaskBlueprint,
-    velocity_field: LinearVelocityField,
+    velocity_field: LinearVelocityField | ConditionalVelocityField,
     step_size: float = 0.5,
     integration_steps: int = 1,
+    solver_state: SolverState | None = None,
 ) -> list[list[float]]:
-    encoder = BlueprintEncoder(latent_dim=velocity_field.output_dim)
+    latent_dim = velocity_field.output_dim if hasattr(velocity_field, 'output_dim') else velocity_field.latent_dim
+    encoder = BlueprintEncoder(latent_dim=latent_dim)
     return _integrate_guided_latent(
         blueprint,
         velocity_field,
         encoder,
         step_size,
         integration_steps,
+        solver_state,
     )
 
 
@@ -241,10 +250,11 @@ def trajectory_diagnostics(
 
 def _integrate_guided_latent(
     blueprint: TaskBlueprint,
-    velocity_field: LinearVelocityField,
+    velocity_field: LinearVelocityField | ConditionalVelocityField,
     encoder: BlueprintEncoder,
     step_size: float,
     integration_steps: int,
+    solver_state: SolverState | None = None,
 ) -> list[list[float]]:
     if integration_steps <= 0:
         raise ValueError("integration_steps must be positive")
@@ -258,6 +268,7 @@ def _integrate_guided_latent(
             velocity_field,
             round_id=blueprint.round_id,
             u=u,
+            solver_state=solver_state,
         )
         current = [
             value + per_step_size * delta
@@ -269,10 +280,13 @@ def _integrate_guided_latent(
 
 def _predict_velocity(
     latent: list[float],
-    velocity_field: LinearVelocityField,
+    velocity_field: LinearVelocityField | ConditionalVelocityField,
     round_id: int,
     u: float,
+    solver_state: SolverState | None = None,
 ) -> list[float]:
+    if isinstance(velocity_field, ConditionalVelocityField):
+        return velocity_field.predict(latent, u, solver_state)
     feature_record = FlowTrainingRecord(
         sample_id="preview",
         pair_id="preview",

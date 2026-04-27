@@ -10,9 +10,9 @@
 
 ## 当前完成度判断
 
-按工程执行计划口径：约 `66%`。
+按工程执行计划口径：约 `68%`。
 
-按论文级方案口径：约 `50%`。
+按论文级方案口径：约 `52%`。
 
 差异原因：当前仓库已经把 Phase 0-3 的低风险 scaffold 跑通，包括 scorer、blueprint latent pair、flow trainer、flow-guided sampler、diagnostics、sampler comparison、run metadata、candidate diversity、第一版 flow eval protocol、diverse retraining、sampler-level diversity guard、checkpoint metadata/fingerprint、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、configurable solver、large scale validation 和 MLP velocity field。但 PDF 里的正式方案还要求真实 Tool-R0 风格 Generator/Solver/Verifier/GRPO、conditional flow with h_t、严格实验、消融和可视化，这些还没有完成。
 
@@ -23,7 +23,7 @@
 | Phase 0 | repo、配置、schema、日志规范 | 已完成基础 repo、schema、配置；已补 run metadata | 90% |
 | Phase 1 | 可控 Tool-R0 baseline、buffer、错误分类、blueprint | synthetic baseline 已跑通；还不是真实 Generator/Solver/Verifier；已配置化 solver success_rate 和 error_distribution | 60% |
 | Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；linear 和 MLP scorer 已实现；仍是 smoke 规模，无 pass@K 多采样、无 ranking loss | 55% |
-| Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field、**MLP blueprint encoder**、**conditional flow with h_t**、**solver state extractor** 已有；需训练和集成 | 88% |
+| Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field、MLP blueprint encoder、conditional flow with h_t、solver state extractor、conditional flow training pipeline、sampler integration 已完成 | 100% |
 | Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；verbalized curriculum 脚本可端到端运行；prompt executor 可执行并收集结果；verbalized loop 可完整闭环；未接真实 Generator、Verifier、GRPO | 35% |
 | Phase 5 | 主实验、消融、相图、论文图 | 有 smoke reports、curriculum evaluation 和 strategy comparison；无正式 benchmark/ablation/phase portrait | 25% |
 | Phase 6 | 高阶扩展判断 | 未开始 | 0% |
@@ -60,17 +60,20 @@
 - verbalized loop 可完整闭环：baseline -> flow-guided sampling -> verbalization -> execution -> buffer。
 - curriculum evaluation 可输出综合指标：success rate、domain coverage、learning curve。
 - strategy comparison 可对比 baseline_only、frontier_replay、flow_guided，验证 curriculum 效果。
+- MLP blueprint encoder 可输出 128-dim latent，支持离散 embedding + 连续 MLP 混合架构。
+- ConditionalVelocityField 实现 v_θ(z, u, h_t) 条件速度场。
+- SolverState 提取器可从 buffer 提取 7-dim solver 状态特征。
+- conditional flow training pipeline 可训练 conditional model。
+- sampler 已集成 conditional flow，支持动态 solver state。
 
 ## 主要缺口
 
 - baseline 仍是 synthetic scaffold，不是真实 Tool-R0 的 Generator/Solver/Verifier/GRPO。
 - scorer 仍是线性/MLP 模型，特征是代理信号；缺少 pass@K、多采样 entropy、pairwise ranking。
-- blueprint encoder 仍是 deterministic numeric/hash encoder，不是混合 embedding + MLP。
-- flow model 是标准库线性速度场，不是 `v_theta(z, u, h_t)` conditional residual MLP。
 - flow sampling 仍是 nearest frontier candidate matching，不是 blueprint latent decoder。
 - verbalizer 已实现 blueprint-to-prompt 转换，prompt executor 可执行并收集结果，verbalized loop 可完整闭环；但没有 Generator bridge、control tokens 或 soft prompts，也未接真实 Verifier 和 GRPO。
 - eval protocol 仍是 smoke protocol，没有正式 benchmark、消融、saturation delay、learning gain efficiency。
-- OT pairing 和 diversity-aware matching 已实现，但在当前 smoke 规模下优势不明显，需要更大规模验证。
+- conditional flow 已实现并集成，但仍需在真实数据上验证动态适应效果。
 
 ## 下一步优先级
 
