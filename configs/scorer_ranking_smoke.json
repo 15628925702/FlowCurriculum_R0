@@ -1,0 +1,10 @@
+{
+  "features_path": "runs/smoke/difficulty_features.jsonl",
+  "labels_path": "runs/smoke/difficulty_labels.jsonl",
+  "checkpoint_path": "runs/smoke/scorer_ranking.json",
+  "eval_round": 2,
+  "epochs": 200,
+  "learning_rate": 0.05,
+  "l2": 0.001,
+  "ranking_weight": 0.5
+}
