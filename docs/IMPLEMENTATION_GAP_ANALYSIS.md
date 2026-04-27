@@ -10,9 +10,9 @@
 
 ## 当前完成度判断
 
-按工程执行计划口径：约 `70%`。
+按工程执行计划口径：约 `72%`。
 
-按论文级方案口径：约 `54%`。
+按论文级方案口径：约 `56%`。
 
 差异原因：当前仓库已经把 Phase 0-3 的低风险 scaffold 跑通，包括 scorer、blueprint latent pair、flow trainer、flow-guided sampler、diagnostics、sampler comparison、run metadata、candidate diversity、第一版 flow eval protocol、diverse retraining、sampler-level diversity guard、checkpoint metadata/fingerprint、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、configurable solver、large scale validation 和 MLP velocity field。但 PDF 里的正式方案还要求真实 Tool-R0 风格 Generator/Solver/Verifier/GRPO、conditional flow with h_t、严格实验、消融和可视化，这些还没有完成。
 
@@ -25,7 +25,7 @@
 | Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；linear 和 MLP scorer 已实现；**pairwise ranking loss 已实现**；仍是 smoke 规模，缺少 pass@K 多采样 | 65% |
 | Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field、MLP blueprint encoder、conditional flow with h_t、solver state extractor、conditional flow training pipeline、sampler integration 已完成 | 100% |
 | Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；verbalized curriculum 脚本可端到端运行；prompt executor 可执行并收集结果；verbalized loop 可完整闭环；未接真实 Generator、Verifier、GRPO | 35% |
-| Phase 5 | 主实验、消融、相图、论文图 | 有 smoke reports、curriculum evaluation 和 strategy comparison；**ablation study 框架已实现（6 个关键 ablation）**；需集成真实实验运行和指标收集 | 40% |
+| Phase 5 | 主实验、消融、相图、论文图 | 有 smoke reports、curriculum evaluation 和 strategy comparison；**ablation study 框架已实现（6 个关键 ablation）**；**集成真实 curriculum 运行和指标收集**；**实现 4 个 curriculum-centric 指标**；需在大规模数据上运行完整实验 | 65% |
 | Phase 6 | 高阶扩展判断 | 未开始 | 0% |
 
 ## 已经具备的能力
@@ -65,14 +65,18 @@
 - SolverState 提取器可从 buffer 提取 7-dim solver 状态特征。
 - conditional flow training pipeline 可训练 conditional model。
 - sampler 已集成 conditional flow，支持动态 solver state。
+- pairwise ranking loss scorer 可训练，train rank correlation 0.843。
+- ablation study 框架支持 6 个关键 ablation 配置。
+- ablation 框架集成真实 curriculum 运行和自动指标收集。
+- curriculum-centric metrics 已实现：learning_gain_efficiency、saturation_delay、coverage_diversity、error_shift_profile。
 
 ## 主要缺口
 
 - baseline 仍是 synthetic scaffold，不是真实 Tool-R0 的 Generator/Solver/Verifier/GRPO。
-- scorer 仍是线性/MLP 模型，特征是代理信号；缺少 pass@K、多采样 entropy、pairwise ranking。
+- scorer 已实现 linear/MLP 模型和 pairwise ranking loss；缺少 pass@K 多采样 entropy。
 - flow sampling 仍是 nearest frontier candidate matching，不是 blueprint latent decoder。
 - verbalizer 已实现 blueprint-to-prompt 转换，prompt executor 可执行并收集结果，verbalized loop 可完整闭环；但没有 Generator bridge、control tokens 或 soft prompts，也未接真实 Verifier 和 GRPO。
-- eval protocol 仍是 smoke protocol，没有正式 benchmark、消融、saturation delay、learning gain efficiency。
+- eval protocol 已有 curriculum-centric metrics（learning_gain_efficiency、saturation_delay、coverage_diversity、error_shift_profile）；缺少 semantic reliability、正式 benchmark、大规模实验。
 - conditional flow 已实现并集成，但仍需在真实数据上验证动态适应效果。
 
 ## 下一步优先级
