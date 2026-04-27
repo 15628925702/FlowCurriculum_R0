@@ -4,11 +4,11 @@
 
 ## 当前总状态
 
-状态：`MLP blueprint encoder 已实现并验证`
+状态：`Conditional flow with h_t 已实现`
 
 ## 当前阶段
 
-阶段：`Phase 3 混合 encoder 完成，准备实现 conditional flow`
+阶段：`Phase 3 核心完成，准备训练和集成`
 
 ## 已完成
 
@@ -199,10 +199,14 @@
 - MLP encoder 输出 128-dim latent，支持 checkpoint 保存/加载
 - 增加 4 个 MLP encoder 单元测试
 - 测试扩展到 50 个
+- 实现 ConditionalVelocityField：v_θ(z, u, h_t)
+- 实现 SolverState schema：7-dim 状态特征
+- 增加 4 个 conditional flow 单元测试
+- 测试扩展到 54 个
 
 ## 正在进行
 
-- Phase 3 conditional flow with h_t 实现
+- Phase 3 conditional flow 训练和集成
 
 ## 下一步
 
@@ -222,7 +226,7 @@
 
 ## 验证结果
 
-- `pytest -q`：50 passed
+- `pytest -q`：54 passed
 - `PYTHONPATH=src python scripts/run_flow_curriculum.py --config configs/smoke.json`：可正常输出 smoke 指标
 - `PYTHONPATH=src python scripts/run_baseline.py --config configs/smoke.json`：可正常输出多轮 baseline summary
 - `PYTHONPATH=src python scripts/export_scorer_data.py --config configs/smoke.json`：可输出 27 条 feature 和 18 条 label

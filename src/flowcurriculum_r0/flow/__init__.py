@@ -1,3 +1,4 @@
+from flowcurriculum_r0.flow.conditional_velocity import ConditionalVelocityField
 from flowcurriculum_r0.flow.diagnostics import (
     build_flow_trajectory_records,
     flow_diagnostics,
@@ -37,6 +38,7 @@ __all__ = [
     "build_flow_trajectory_records",
     "aggregate_protocol_results",
     "assess_protocol_results",
+    "ConditionalVelocityField",
     "diversity_aware_pairing",
     "euclidean_distance",
     "evaluate_scenario_criteria",

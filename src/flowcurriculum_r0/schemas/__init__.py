@@ -7,6 +7,7 @@ from flowcurriculum_r0.schemas.flow import (
     LatentPairRecord,
 )
 from flowcurriculum_r0.schemas.scorer import DifficultyFeatureRecord, DifficultyLabelRecord
+from flowcurriculum_r0.schemas.solver_state import SolverState
 from flowcurriculum_r0.schemas.state import SolverStateSummary
 from flowcurriculum_r0.schemas.task import TaskRecord, TaskSpec, ToolCall, ToolSpec
 
@@ -18,6 +19,7 @@ __all__ = [
     "FlowTrainingRecord",
     "FlowTrajectoryRecord",
     "LatentPairRecord",
+    "SolverState",
     "SolverStateSummary",
     "TaskBlueprint",
     "TaskExecutionRecord",
