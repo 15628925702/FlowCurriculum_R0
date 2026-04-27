@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching、OT pairing、extended diversity dimensions、configurable solver、大规模 pairing 对比实验、MLP velocity field、blueprint verbalization smoke、verbalized curriculum loop、MLP difficulty scorer、curriculum evaluation metrics、curriculum strategy comparison、MLP blueprint encoder 和 conditional flow with solver state。
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching、OT pairing、extended diversity dimensions、configurable solver、大规模 pairing 对比实验、MLP velocity field、blueprint verbalization smoke、verbalized curriculum loop、MLP difficulty scorer、curriculum evaluation metrics、curriculum strategy comparison、MLP blueprint encoder、conditional flow with solver state 和 solver state extractor。
 
 ## 登记格式
 
@@ -44,3 +44,4 @@
 | EXP-0030 | 2026-04-26 | curriculum strategy comparison | `configs/strategy_comparison_smoke.json` | 对比三种策略，baseline_only 0.80，frontier_replay 0.85，flow_guided 0.85，curriculum 提升 +6.25% | `experiments/reports/EXP-0030_curriculum_strategy_comparison.md` |
 | EXP-0031 | 2026-04-27 | MLP blueprint encoder | `configs/mlp_encoder_smoke.json` | 实现混合架构 encoder (embedding + MLP)，输出 128-dim latent，为 conditional flow 铺路 | `experiments/reports/EXP-0031_mlp_blueprint_encoder.md` |
 | EXP-0032 | 2026-04-27 | conditional flow with solver state | 新增模块 | 实现 v_θ(z, u, h_t) 条件速度场，包含 Solver 状态，Phase 3 核心创新 | `experiments/reports/EXP-0032_conditional_flow_with_solver_state.md` |
+| EXP-0033 | 2026-04-27 | solver state extractor | 新增函数 | 从 buffer 提取 Solver 状态 h_t，完成 conditional flow 数据链路 | `experiments/reports/EXP-0033_solver_state_extractor.md` |

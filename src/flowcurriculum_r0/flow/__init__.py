@@ -28,6 +28,7 @@ from flowcurriculum_r0.flow.sampler import (
     sample_frontier_blueprints,
     trajectory_diagnostics,
 )
+from flowcurriculum_r0.flow.solver_state_extractor import extract_solver_state
 from flowcurriculum_r0.flow.training_data import build_flow_training_records
 from flowcurriculum_r0.flow.training import train_linear_flow
 
@@ -46,6 +47,7 @@ __all__ = [
     "expand_protocol_scenarios",
     "export_flow_pairs",
     "export_flow_training_records",
+    "extract_solver_state",
     "flow_diagnostics",
     "flow_mse",
     "integrate_flow_guided_latent",
