@@ -1,0 +1,48 @@
+"""Large-scale ablation configuration for comprehensive evaluation."""
+{
+  "run_name": "ablation_large_scale",
+  "buffer_dir": "data/buffers/ablation_large",
+  "num_rounds": 5,
+  "tasks_per_round": 50,
+  "baseline_config": {
+    "domain_mix": {
+      "restaurant": 0.3,
+      "travel": 0.3,
+      "shopping": 0.2,
+      "finance": 0.2
+    },
+    "tool_menu_size_range": [3, 8],
+    "call_depth_range": [1, 4],
+    "constraint_density": 0.4,
+    "ambiguity_rate": 0.2,
+    "variants_per_template": 3
+  },
+  "solver_config": {
+    "success_rate": 0.7,
+    "error_distribution": {
+      "format": 0.15,
+      "structural": 0.25,
+      "semantic": 0.35,
+      "grounding": 0.15,
+      "invalid": 0.10
+    }
+  },
+  "scorer_type": "learned",
+  "scorer_config": {
+    "model_type": "mlp",
+    "hidden_dims": [64, 32],
+    "ranking_weight": 0.5
+  },
+  "flow_config": {
+    "latent_dim": 128,
+    "num_steps": 5,
+    "pairing_strategy": "ot",
+    "matching_strategy": "diversity_aware",
+    "diversity_weight": 0.3
+  },
+  "sampler_type": "flow_guided",
+  "use_flow": true,
+  "use_conditional_flow": true,
+  "diversity_guard": true,
+  "checkpoint_dir": "runs/ablation_large/checkpoints"
+}
