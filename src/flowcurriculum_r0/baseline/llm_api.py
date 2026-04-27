@@ -1,4 +1,4 @@
-"""OpenAI API integration for LLM Generator and Solver."""
+"""LLM API integration for Generator and Solver."""
 from __future__ import annotations
 
 import os
@@ -11,7 +11,7 @@ def call_openai_api(
     temperature: float = 0.7,
     max_tokens: int = 500,
 ) -> str:
-    """Call OpenAI API.
+    """Call LLM API (supports OpenAI, local models, etc).
 
     Args:
         prompt: Input prompt
@@ -22,31 +22,58 @@ def call_openai_api(
     Returns:
         Generated text
     """
-    api_key = os.environ.get("OPENAI_API_KEY")
-    if not api_key:
-        # Fallback to placeholder
-        return _placeholder_response(prompt)
+    # Check for local model first
+    local_model_path = os.environ.get("LOCAL_MODEL_PATH")
+    if local_model_path:
+        return _call_local_model(prompt, local_model_path, temperature, max_tokens)
 
+    # Try OpenAI API
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if api_key:
+        return _call_openai(prompt, model, temperature, max_tokens, api_key)
+
+    # Fallback to placeholder
+    return _placeholder_response(prompt)
+
+
+def _call_openai(prompt, model, temperature, max_tokens, api_key):
+    """Call OpenAI API."""
     try:
         import openai
-
         client = openai.OpenAI(api_key=api_key)
-
         response = client.chat.completions.create(
             model=model,
             messages=[{"role": "user", "content": prompt}],
             temperature=temperature,
             max_tokens=max_tokens,
         )
-
         return response.choices[0].message.content
-
-    except ImportError:
-        print("Warning: openai package not installed, using placeholder")
+    except Exception as e:
+        print(f"Warning: OpenAI API failed: {e}")
         return _placeholder_response(prompt)
 
+
+def _call_local_model(prompt, model_path, temperature, max_tokens):
+    """Call local model via OpenAI-compatible API (vLLM server)."""
+    try:
+        import openai
+
+        # Use local vLLM server (OpenAI-compatible)
+        base_url = os.environ.get("LOCAL_MODEL_BASE_URL", "http://127.0.0.1:8000/v1")
+        api_key = os.environ.get("LOCAL_MODEL_API_KEY", "EMPTY")
+        model_name = os.path.basename(model_path)
+
+        client = openai.OpenAI(base_url=base_url, api_key=api_key)
+        response = client.chat.completions.create(
+            model=model_name,
+            messages=[{"role": "user", "content": prompt}],
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        return response.choices[0].message.content
+
     except Exception as e:
-        print(f"Warning: OpenAI API call failed: {e}, using placeholder")
+        print(f"Warning: Local model API failed: {e}")
         return _placeholder_response(prompt)
 
 
