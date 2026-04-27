@@ -21,12 +21,22 @@ def main():
     for config in ablation_configs:
         print(f"  - {config['name']}: {config['description']}")
 
-    result = run_ablation_study(base_config_path, ablation_configs, output_dir)
+    result = run_ablation_study(base_config_path, ablation_configs, output_dir, root)
 
     print(f"\nAblation study completed:")
     print(f"  Ablations: {result['ablations']}")
     print(f"  Output: {result['output_dir']}")
-    print(f"\nResults saved to: {output_dir / 'ablation_results.jsonl'}")
+
+    # Print summary
+    print(f"\nResults summary:")
+    for r in result['results']:
+        status = "✓" if r.get("success") else "✗"
+        print(f"  {status} {r['name']}")
+        if r.get("success") and r.get("metrics"):
+            for k, v in r["metrics"].items():
+                print(f"      {k}: {v}")
+
+    print(f"\nDetailed results saved to: {output_dir / 'ablation_results.jsonl'}")
 
 
 if __name__ == "__main__":

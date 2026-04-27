@@ -1,30 +1,21 @@
 """Ablation study framework for FlowCurriculum-R0."""
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 from typing import Any
 
 from flowcurriculum_r0.common.config import load_config
-from flowcurriculum_r0.common.jsonl import write_jsonl
+from flowcurriculum_r0.common.jsonl import read_jsonl, write_jsonl
 
 
 def run_ablation_study(
     base_config_path: Path,
     ablation_configs: list[dict[str, Any]],
     output_dir: Path,
+    root: Path,
 ) -> dict[str, Any]:
-    """Run ablation study with multiple configurations.
-
-    Args:
-        base_config_path: Path to base configuration
-        ablation_configs: List of ablation configurations with:
-            - name: Ablation name
-            - modifications: Dict of config modifications
-        output_dir: Output directory for results
-
-    Returns:
-        Summary of ablation results
-    """
+    """Run ablation study with multiple configurations."""
     base_config = load_config(base_config_path)
     results = []
 
@@ -35,18 +26,28 @@ def run_ablation_study(
         # Create modified config
         config = {**base_config, **modifications}
         config["run_name"] = f"ablation_{name}"
+        config["buffer_dir"] = f"data/buffers/ablation_{name}"
 
-        # Run experiment (placeholder - will be implemented)
-        result = {
+        # Save modified config
+        config_path = output_dir / f"config_{name}.json"
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        import json
+        config_path.write_text(json.dumps(config, indent=2))
+
+        # Run curriculum
+        print(f"\nRunning ablation: {name}")
+        print(f"  Description: {ablation['description']}")
+
+        result = _run_curriculum_experiment(config_path, root)
+
+        result.update({
             "name": name,
-            "config": config,
+            "description": ablation["description"],
             "modifications": modifications,
-            "metrics": {},  # Will be filled by actual experiment
-        }
+        })
         results.append(result)
 
     # Save results
-    output_dir.mkdir(parents=True, exist_ok=True)
     write_jsonl(output_dir / "ablation_results.jsonl", results)
 
     return {
@@ -54,6 +55,66 @@ def run_ablation_study(
         "output_dir": str(output_dir),
         "results": results,
     }
+
+
+def _run_curriculum_experiment(config_path: Path, root: Path) -> dict[str, Any]:
+    """Run single curriculum experiment and collect metrics."""
+    try:
+        # Run curriculum
+        cmd = ["python", "scripts/run_flow_curriculum.py", "--config", str(config_path)]
+        result = subprocess.run(
+            cmd,
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=300,
+            env={"PYTHONPATH": "src"},
+        )
+
+        if result.returncode != 0:
+            return {
+                "success": False,
+                "error": result.stderr,
+            }
+
+        # Parse metrics from output
+        metrics = _parse_curriculum_metrics(result.stdout)
+
+        return {
+            "success": True,
+            "metrics": metrics,
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e),
+        }
+
+
+def _parse_curriculum_metrics(output: str) -> dict[str, Any]:
+    """Parse curriculum metrics from script output."""
+    import json
+
+    # Try to parse JSON output
+    for line in output.strip().split("\n"):
+        line = line.strip()
+        if line.startswith("{") and line.endswith("}"):
+            try:
+                data = json.loads(line)
+                # Extract key metrics
+                return {
+                    "frontier_alignment": data.get("frontier_alignment"),
+                    "coverage_entropy": data.get("coverage_entropy"),
+                    "sampled_blueprints": data.get("sampled_blueprints"),
+                    "tasks": data.get("tasks"),
+                    "accuracy_by_round": data.get("buffer", {}).get("accuracy_by_round"),
+                    "sampler_type": data.get("sampler_type"),
+                    "scorer_type": data.get("scorer_type"),
+                }
+            except json.JSONDecodeError:
+                continue
+
+    return
 
 
 def define_ablation_configs() -> list[dict[str, Any]]:
@@ -64,7 +125,6 @@ def define_ablation_configs() -> list[dict[str, Any]]:
             "description": "去掉 flow，只保留 richer scorer",
             "modifications": {
                 "sampler_type": "frontier_replay",
-                "scorer_type": "learned",
                 "use_flow": False,
             },
         },

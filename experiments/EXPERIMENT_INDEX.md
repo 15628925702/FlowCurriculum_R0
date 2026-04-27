@@ -49,3 +49,4 @@
 | EXP-0035 | 2026-04-27 | conditional flow sampler integration | 测试 | 集成 conditional flow 到 sampler，支持动态 solver state，Phase 3 完成 100% | `experiments/reports/EXP-0035_conditional_flow_sampler_integration.md` |
 | EXP-0036 | 2026-04-27 | pairwise ranking loss scorer | `configs/scorer_ranking_smoke.json` | 实现 pairwise ranking loss，train rank corr 0.843，Phase 2 增强开始 | `experiments/reports/EXP-0036_pairwise_ranking_loss_scorer.md` |
 | EXP-0037 | 2026-04-27 | ablation study framework | `scripts/run_ablation_study.py` | 实现 6 个关键 ablation 框架，Phase 5 实验基础设施 | `experiments/reports/EXP-0037_ablation_study_framework.md` |
+| EXP-0038 | 2026-04-27 | integrated ablation study | `scripts/run_ablation_study.py` | 集成真实 curriculum 运行和指标收集，自动化 ablation 实验 | `experiments/reports/EXP-0038_integrated_ablation_study.md` |
