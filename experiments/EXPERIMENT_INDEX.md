@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching、OT pairing、extended diversity dimensions、configurable solver、大规模 pairing 对比实验、MLP velocity field、blueprint verbalization smoke、verbalized curriculum loop、MLP difficulty scorer 和 curriculum evaluation metrics。
+已完成 smoke scaffold、scorer 数据/训练/评估、flow pair/trainer scaffold、第一版 flow-guided sampler 集成、flow diagnostics smoke、sampler comparison smoke、run metadata smoke、diverse sampler comparison smoke、第一版 flow eval protocol smoke、diverse retraining / diversity guard smoke、thresholded eval protocol smoke、multisplit eval protocol smoke、checkpoint metadata-aware compatibility smoke、checkpoint guardrail negative smoke、checkpoint metadata guardrail boundary smoke、metadata field mismatch protocol、seeded protocol、diversity-aware matching、OT pairing、extended diversity dimensions、configurable solver、大规模 pairing 对比实验、MLP velocity field、blueprint verbalization smoke、verbalized curriculum loop、MLP difficulty scorer、curriculum evaluation metrics 和 curriculum strategy comparison。
 
 ## 登记格式
 
@@ -41,3 +41,4 @@
 | EXP-0027 | 2026-04-26 | verbalized curriculum loop | `configs/verbalized_loop_smoke.json` | 完整闭环可运行：baseline -> flow-guided sampling -> verbalization -> execution -> buffer，10 条 verbalized tasks 全部成功执行 | `experiments/reports/EXP-0027_verbalized_curriculum_loop.md` |
 | EXP-0028 | 2026-04-26 | MLP difficulty scorer | `configs/mlp_scorer_smoke.json` | 实现 MLP difficulty scorer，25 samples，train MSE 0.09737 | `experiments/reports/EXP-0028_mlp_difficulty_scorer.md` |
 | EXP-0029 | 2026-04-26 | curriculum evaluation metrics | buffer 评估 | 实现 curriculum evaluation，learning curve 从 0.60 提升到 0.85，flow-guided success rate 1.00 vs baseline 0.80 | `experiments/reports/EXP-0029_curriculum_evaluation_metrics.md` |
+| EXP-0030 | 2026-04-26 | curriculum strategy comparison | `configs/strategy_comparison_smoke.json` | 对比三种策略，baseline_only 0.80，frontier_replay 0.85，flow_guided 0.85，curriculum 提升 +6.25% | `experiments/reports/EXP-0030_curriculum_strategy_comparison.md` |
