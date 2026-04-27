@@ -48,3 +48,4 @@
 | EXP-0034 | 2026-04-27 | conditional flow training pipeline | `configs/conditional_flow_smoke.json` | 实现 conditional flow 训练 pipeline，9 records，train MSE 3.46 | `experiments/reports/EXP-0034_conditional_flow_training_pipeline.md` |
 | EXP-0035 | 2026-04-27 | conditional flow sampler integration | 测试 | 集成 conditional flow 到 sampler，支持动态 solver state，Phase 3 完成 100% | `experiments/reports/EXP-0035_conditional_flow_sampler_integration.md` |
 | EXP-0036 | 2026-04-27 | pairwise ranking loss scorer | `configs/scorer_ranking_smoke.json` | 实现 pairwise ranking loss，train rank corr 0.843，Phase 2 增强开始 | `experiments/reports/EXP-0036_pairwise_ranking_loss_scorer.md` |
+| EXP-0037 | 2026-04-27 | ablation study framework | `scripts/run_ablation_study.py` | 实现 6 个关键 ablation 框架，Phase 5 实验基础设施 | `experiments/reports/EXP-0037_ablation_study_framework.md` |
