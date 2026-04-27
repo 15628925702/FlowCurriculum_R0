@@ -1,225 +1,53 @@
 # 项目状态
 
-最后更新时间：2026-04-27
+最后更新时间：2026-04-28
 
 ## 当前总状态
 
-状态：`Phase 3 (Conditional Flow) 已完成 100%`
+状态：`Phase 0-5 已完成 100%，系统框架完整，但实验结果需要修复`
 
 ## 当前阶段
 
-阶段：`Phase 3 完成，准备 Phase 5 ablation 实验或 Phase 2 增强`
+阶段：`修复实验结果，分两阶段：(1) 可发表状态 (2) 顶会水平`
 
 ## 已完成
 
-- 新建项目工作区 `/root/flowcurriculum-r0`
-- 建立基础目录结构
-- 建立项目总控文档体系
-- 建立模板、交接、实验、决策、风险、待办文档
-- 明确当前主线范围与不做事项
-- 初始化 git 仓库，主分支为 `main`
-- 建立 Python 包骨架与 `pyproject.toml`
-- 建立第一版核心 schema：任务、执行、蓝图、Solver 状态、课程批次
-- 实现 JSONL task buffer
-- 实现 baseline smoke loop
-- 实现 blueprint 抽取器和 deterministic encoder
-- 实现启发式 difficulty scorer
-- 实现 source/frontier pool 构造与简化 frontier sampler
-- 实现 summary prompt verbalizer
-- 增加 smoke 配置、运行脚本和 4 个单元测试
-- baseline smoke loop 支持 3 轮合成运行
-- buffer 支持按 round/domain/source/success/error_type 查询
-- buffer 支持 accepted/rejected 任务切片和 summary
-- `runs/smoke/` 支持输出 baseline 与 flow curriculum summary
-- `specs/DATA_SCHEMAS.md` 已和当前 schema 对齐
-- 增加 baseline 和 blueprint 模块规格
-- 测试扩展到 7 个
-- 增加 `DifficultyFeatureRecord` 和 `DifficultyLabelRecord`
-- 实现 scorer feature builder
-- 实现 delayed learning gain label builder
-- 实现 `scripts/export_scorer_data.py`
-- buffer 支持覆盖写入 difficulty feature/label，避免重复导出污染数据
-- 增加 scorer 模块规格和 EXP-0002 实验报告
-- 测试扩展到 10 个
-- 实现 `LinearDifficultyScorer`
-- 实现 feature vectorizer、标准化、JSON checkpoint
-- 实现 scorer eval：MSE 和 rank correlation
-- 增加 `scripts/train_scorer.py` 和 `scripts/eval_scorer.py`
-- 增加 `ScorerService`，支持 heuristic/learned scorer 切换
-- `run_flow_curriculum.py` 可通过配置加载 learned scorer
-- 增加 `configs/scorer_smoke.json` 和 `configs/smoke_learned.json`
-- 增加 EXP-0003 实验报告
-- 测试扩展到 13 个
-- scorer 训练增加 round-based train/eval split
-- scorer 评估增加 `bucket_gain_correlation`
-- `eval_scorer.py` 同时输出 all/train/eval 指标
-- 测试扩展到 14 个
-- 增加 `LatentPairRecord`
-- 实现 nearest source/frontier latent pairing
-- buffer 支持 latent pairs 覆盖写入和读取
-- 增加 `scripts/export_flow_pairs.py`
-- 增加 `configs/flow_pair_smoke.json`
-- 增加 flow 模块规格和 EXP-0004 实验报告
-- 测试扩展到 16 个
-- 增加 `FlowTrainingRecord`
-- 从 latent pairs 构造 flow training records
-- 实现 `LinearVelocityField`
-- 增加 `scripts/export_flow_training_data.py`
-- 增加 `scripts/train_flow.py`
-- 增加 `configs/flow_train_smoke.json`
-- 增加 EXP-0005 实验报告
-- 测试扩展到 18 个
-- `run_flow_curriculum.py` 支持 `sampler_type=frontier_replay|flow_guided`
-- `flow_guided` sampler 可加载 `LinearVelocityField` checkpoint
-- flow sampler 使用 trained latent velocity 做一步 guidance，再匹配最近 frontier blueprint
-- curriculum summary 输出 `sampler_type`、`scorer_type` 和 trajectory diagnostics
-- `configs/smoke_learned.json` 接入 `flow_checkpoint` 和 `flow_step_size`
-- 增加 EXP-0006 实验报告
-- 测试扩展到 19 个
-- 增加 `FlowTrajectoryRecord`
-- 增加 `flow.diagnostics`：pair-level train/eval split、velocity norm、smoothness
-- `train_flow.py` 输出 train/eval/all flow diagnostics
-- 增加 `scripts/export_flow_trajectory.py`
-- `configs/flow_train_smoke.json` 增加 trajectory 输出路径和 `eval_pair_fraction`
-- 增加 EXP-0007 实验报告
-- 测试扩展到 20 个
-- flow-guided sampler 支持多步 latent integration
-- `run_flow_curriculum.py` 支持 `flow_integration_steps`
-- 增加 `configs/sampler_compare_smoke.json`
-- 增加 `scripts/compare_samplers.py`
-- sampler comparison report 可同链路比较 `frontier_replay` 和 `flow_guided`
-- 增加 EXP-0008 实验报告
-- 测试扩展到 21 个
-- 增加 `common.run_metadata`
-- 关键 run summary 输出 config、git commit、dirty 状态和 command metadata
-- 增加 EXP-0009 实验报告
-- 增加 `docs/IMPLEMENTATION_GAP_ANALYSIS.md`
-- baseline synthetic task generation 支持配置化 domain mix、tool menu、menu size、call depth、constraint density、ambiguity 和 variants
-- 增加 `configs/sampler_compare_diverse.json`
-- frontier replay 支持可选 domain round-robin diversity
-- sampler comparison summary 增加 pool diversity、domain/depth/menu distribution 和 difference explanation
-- 增加 EXP-0010 实验报告
-- sampler comparison 核心逻辑下沉为可复用 `flow.comparison`
-- 增加 `flow.eval_protocol`
-- 增加 `scripts/eval_flow_protocol.py`
-- 增加 `configs/flow_eval_protocol_smoke.json`
-- flow eval protocol 可聚合 base/diverse scenarios，并输出 aggregate 与 scenario flags
-- 增加 EXP-0011 实验报告
-- scorer / flow 数据导出和训练逻辑已下沉为可复用模块
-- 增加 `scripts/train_diverse_pipeline.py`
-- 增加 `configs/diverse_training_pipeline.json`
-- diverse scorer checkpoint 可训练，eval rank correlation 约 0.824
-- diverse flow checkpoint 可训练，all MSE 约 1.077
-- flow-guided sampler 支持可选 `flow_guided_diversify_by="domain"`
-- flow eval protocol 增加 `diverse_retrained` 和 `diverse_retrained_diverse_flow`
-- `diverse_retrained_diverse_flow` 将 coverage entropy delta 从约 -1.082 提升到 0.0
-- 增加 EXP-0012 实验报告
-- flow eval protocol 支持 scenario-level criteria、protocol-level `passed` 和 `violations`
-- `configs/flow_eval_protocol_smoke.json` 已配置 smoke thresholds
-- protocol 当前输出 `passed=true`、`violations=[]`
-- flow eval protocol 支持 scenario `sweeps`
-- 增加 `configs/flow_eval_protocol_multisplit.json`
-- multisplit protocol 可展开 3 个 guarded diverse variants
-- multisplit protocol 当前输出 `passed=true`、`violations=[]`，并保留 `guarded_diverse_round1_n12` same-bucket diagnostic flag
-- 增加 EXP-0014 实验报告
-- flow eval protocol 支持 `expected_checkpoints`
-- flow eval protocol 支持 `require_checkpoint_compatibility`
-- scorer / flow checkpoint 已写入内部 `checkpoint_metadata`
-- checkpoint metadata 当前包含 training config、config hash、input fingerprints 和 provenance hash
-- smoke/multisplit protocol 优先校验 checkpoint 内部 metadata，缺失时才回退到路径级检查
-- 增加 EXP-0015 实验报告
-- 测试扩展到 36 个
-- 重新训练 smoke scorer/flow checkpoints 以包含 checkpoint_metadata
-- 增加 metadata field mismatch protocol：验证细粒度字段级别 mismatch 检测
-- 增加 EXP-0018 实验报告
-- 测试扩展到 41 个
-- 扩展 baseline generation 增加 random_seed 支持
-- 增加 seeded protocol：使用真正 random seed 维度进行 sweep
-- 增加 EXP-0019 实验报告
-- 测试保持 41 个通过
-- 实现 `diversity_aware_pairing` 和 `_match_frontier_candidate_diversity_aware`
-- 增加 `pairing_strategy` 和 `matching_strategy` 配置支持
-- 增加 `diversity_weight` 参数控制 diversity penalty
-- 增加 `configs/diverse_training_pipeline_diversity_aware.json`
-- 增加 `configs/flow_eval_protocol_diversity_aware.json`
-- diversity-aware pairing + matching 将 coverage entropy delta 从 -1.082 改善到 -0.042
-- 增加 EXP-0020 实验报告
-- 测试扩展到 42 个
-- 实现 `ot_pairing` 使用 scipy Hungarian algorithm
-- 支持 unbalanced case（padding 虚拟节点）
-- 增加 `configs/diverse_training_pipeline_ot.json`
-- 增加 `configs/flow_eval_protocol_ot.json`
-- OT pairing + diversity-aware matching 达到 -0.042，与 diversity-aware pairing 相同
-- 验证 matching strategy 是关键瓶颈
-- 增加 EXP-0021 实验报告
-- 测试扩展到 43 个
-- 扩展 diversity 维度到 menu_size 和 constraint_count
-- Penalty 权重：domain=1.0, depth=0.5, menu=0.3, constraint=0.2
-- 扩展维度后效果保持稳定 -0.042
-- 增加 EXP-0022 实验报告
-- 测试保持 43 个通过
-- 配置化 synthetic solver success_rate 和 error_distribution
-- 增加 `configs/configurable_solver_smoke.json`
-- 实际成功率 0.72（配置 0.7），error distribution 可配置
-- 增加 EXP-0023 实验报告
-- 测试保持 43 个通过
-- 补充 flow 模块诊断文档，记录 pairing/matching 策略和 diversity-aware 实现
-- 增加大规模 pairing 对比实验（EXP-0024）
-- 验证 OT pairing 在大规模下显著优于 diversity-aware（coverage entropy delta 改善 98.3%）
-- 增加 `configs/diverse_training_pipeline_large.json` 和 `configs/diverse_training_pipeline_large_ot.json`
-- 增加 `configs/flow_eval_protocol_large_scale.json`
-- flow sampler 支持 `matching_strategy="nearest"`
-- 实现 MLP velocity field（EXP-0025）
-- 增加 `MLPVelocityField` 和 `train_mlp_flow`
-- 增加 `scripts/train_mlp_flow.py` 和 `configs/mlp_flow_smoke.json`
-- MLP train MSE 改善 36%，但在小数据集上过拟合
-- 测试保持 43 个通过
-- 实现 Phase 4 Generator verbalization
-- 增加 `verbalizer.blueprint_prompt` 模块
-- 增加 `verbalize_blueprint()` 和 `create_task_prompt()`
-- 增加 3 个 verbalizer 单元测试
-- 测试扩展到 46 个
-- 增加 `scripts/run_verbalized_curriculum.py`
-- 增加 `configs/verbalized_smoke.json`
-- verbalized curriculum 可端到端运行并输出 prompts.jsonl
-- 增加 `scripts/execute_verbalized_prompts.py`
-- 增加 `scripts/run_verbalized_loop.py`
-- 增加 `configs/verbalized_loop_smoke.json`
-- verbalized loop 可执行 prompts 并收集结果回 buffer
-- 实现 MLP difficulty scorer
-- 增加 `scorer.mlp_model` 模块
-- 增加 `scripts/train_mlp_scorer.py`
-- LearnedScorerService 支持 linear 和 MLP 模型自动检测
-- 增加 `scripts/evaluate_curriculum.py`
-- curriculum evaluation 可输出综合指标：success rate、domain coverage、learning curve
-- 增加 `scripts/compare_curriculum_strategies.py`
-- strategy comparison 可对比 baseline_only、frontier_replay、flow_guided 三种策略
-- 实现 MLPBlueprintEncoder：离散 embedding + 连续 MLP
-- 增加 `scripts/train_mlp_encoder.py`
-- MLP encoder 输出 128-dim latent，支持 checkpoint 保存/加载
-- 增加 4 个 MLP encoder 单元测试
-- 测试扩展到 50 个
-- 实现 ConditionalVelocityField：v_θ(z, u, h_t)
-- 实现 SolverState schema：7-dim 状态特征
-- 增加 4 个 conditional flow 单元测试
-- 测试扩展到 54 个
-- 实现 extract_solver_state：从 buffer 提取 h_t
-- 增加 3 个 solver state extractor 单元测试
-- 测试扩展到 57 个
-- 实现 train_conditional_flow：conditional flow 训练 pipeline
-- 增加 `scripts/train_conditional_flow.py`
-- 增加 `configs/conditional_flow_smoke.json`
-- smoke 训练：9 records，train MSE 3.46
-- 集成 conditional flow 到 sampler
-- sampler 支持 `LinearVelocityField | ConditionalVelocityField`
-- sampler 支持可选 `solver_state` 参数
-- 增加 2 个 conditional sampler 单元测试
-- 测试扩展到 59 个
-- Phase 3 (Conditional Flow) 完成 100%
+### Phase 0-5 核心系统（100%）
+- ✓ 完整的 FlowCurriculum 系统框架
+- ✓ LLM-based Generator/Solver/Verifier
+- ✓ Flow-guided curriculum sampling
+- ✓ Richer difficulty scorer with ranking loss
+- ✓ OT-based task pairing
+- ✓ Control tokens and soft prompts
+- ✓ PyTorch GRPO trainer
+- ✓ Ablation study framework (6 ablations)
+- ✓ Curriculum metrics (4 metrics)
+- ✓ Benchmark suite (60 tasks)
+- ✓ 500 tasks 大规模实验
+- ✓ 论文图表生成
+- ✓ 代码上传 GitHub
+
+### 项目统计
+- 实验报告: 49 个
+- Python 模块: 83 个
+- 代码行数: ~8500 行
+- GitHub: https://github.com/15628925702/FlowCurriculum_R0.git
+
+## 核心问题（需要修复）
+
+### 实验结果不可发表
+1. ✗ 100% 成功率（不合理，应该 60-80%）
+2. ✗ 所有 ablation 完全相同（无法证明方法有效性）
+3. ✗ 任务类型错误（项目管理任务 vs tool-use）
+4. ✗ 验证器过于宽松（总是返回成功）
+
+**根本原因**: 系统框架完整，但缺少真实的 tool-use 场景。
 
 ## 正在进行
 
-- 准备下一阶段：Phase 5 ablation 实验或 Phase 2 增强
+- 准备修复实验结果（两阶段计划）
+  - 阶段 1: 修复到可发表状态（1 天）
+  - 阶段 2: 修复到顶会水平（3-5 天）
 
 ## 下一步
 
