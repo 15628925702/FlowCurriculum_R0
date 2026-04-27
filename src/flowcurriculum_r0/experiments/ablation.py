@@ -57,6 +57,11 @@ def run_ablation_study(
     plot_path = output_dir / "curriculum_phase_portrait.png"
     plot_curriculum_phase_portrait(results, plot_path)
 
+    # Generate comparison report
+    from flowcurriculum_r0.experiments.comparison import generate_ablation_report
+    report_path = output_dir / "ablation_report.md"
+    generate_ablation_report(output_dir / "ablation_results.jsonl", report_path)
+
     return {
         "ablations": len(results),
         "output_dir": str(output_dir),
