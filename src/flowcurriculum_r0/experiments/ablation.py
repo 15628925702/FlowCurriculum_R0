@@ -7,6 +7,9 @@ from typing import Any
 
 from flowcurriculum_r0.common.config import load_config
 from flowcurriculum_r0.common.jsonl import read_jsonl, write_jsonl
+from flowcurriculum_r0.visualization.curriculum_portrait import (
+    plot_curriculum_phase_portrait,
+)
 
 
 def run_ablation_study(
@@ -49,6 +52,10 @@ def run_ablation_study(
 
     # Save results
     write_jsonl(output_dir / "ablation_results.jsonl", results)
+
+    # Generate phase portrait
+    plot_path = output_dir / "curriculum_phase_portrait.png"
+    plot_curriculum_phase_portrait(results, plot_path)
 
     return {
         "ablations": len(results),
