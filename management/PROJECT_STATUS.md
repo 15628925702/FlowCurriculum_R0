@@ -192,10 +192,12 @@
 - LearnedScorerService 支持 linear 和 MLP 模型自动检测
 - 增加 `scripts/evaluate_curriculum.py`
 - curriculum evaluation 可输出综合指标：success rate、domain coverage、learning curve
+- 增加 `scripts/compare_curriculum_strategies.py`
+- strategy comparison 可对比 baseline_only、frontier_replay、flow_guided 三种策略
 
 ## 正在进行
 
-- Phase 2 richer scorer 和 Phase 4 Tool-R0 集成
+- Phase 5 正式实验和消融分析
 
 ## 下一步
 
@@ -244,6 +246,7 @@
 - `PYTHONPATH=src python scripts/run_verbalized_loop.py configs/verbalized_loop_smoke.json`：可运行完整闭环，3 轮共执行 10 条 verbalized tasks，全部成功
 - `PYTHONPATH=src python scripts/train_mlp_scorer.py configs/mlp_scorer_smoke.json`：可训练 MLP scorer，25 samples，train MSE 0.09737
 - `PYTHONPATH=src python scripts/evaluate_curriculum.py runs/verbalized_loop_smoke/buffer.jsonl`：可输出 curriculum evaluation，overall success rate 0.85，learning curve 从 0.6 提升到 0.85
+- `PYTHONPATH=src python scripts/compare_curriculum_strategies.py configs/strategy_comparison_smoke.json`：可对比三种策略，baseline_only 0.80，frontier_replay 0.85，flow_guided 0.85，curriculum 策略提升 +6.25%
 - 关键 summary JSON 已包含 `metadata.config`、`metadata.git.commit`、`metadata.git.dirty` 和 `metadata.command`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.run_name`
 - scorer / flow checkpoint JSON 已包含 `checkpoint_metadata.training_config_hash`
