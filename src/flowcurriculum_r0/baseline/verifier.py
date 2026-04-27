@@ -34,7 +34,7 @@ class SimpleVerifier:
             return {
                 "accepted": False,
                 "feedback": "Execution failed",
-                "error_type": "execution_failure",
+                "error_type": "invalid",
             }
 
         # Check output format

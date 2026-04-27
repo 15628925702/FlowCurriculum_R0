@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from flowcurriculum_r0.baseline.llm_api import call_openai_api
+
 
 class LLMSolver:
     """LLM-based task solver."""
@@ -61,13 +63,16 @@ class LLMSolver:
         return prompt
 
     def _call_llm(self, prompt: str) -> str:
-        """Call LLM API (placeholder).
+        """Call LLM API.
 
-        In production, this would call OpenAI/Anthropic API.
-        For now, return synthetic response.
+        In production, this calls OpenAI/Anthropic API.
+        Falls back to placeholder if API unavailable.
         """
-        # Placeholder: return synthetic solution
-        return "1. Search for Italian restaurants\n2. Check availability\n3. Book table"
+        return call_openai_api(
+            prompt=prompt,
+            model=self.model,
+            temperature=self.temperature,
+        )
 
     def _parse_solver_response(self, response: str) -> dict[str, Any]:
         """Parse LLM response into execution result."""
