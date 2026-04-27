@@ -94,6 +94,10 @@ def _run_curriculum_experiment(config_path: Path, root: Path) -> dict[str, Any]:
 def _parse_curriculum_metrics(output: str) -> dict[str, Any]:
     """Parse curriculum metrics from script output."""
     import json
+    from flowcurriculum_r0.metrics.curriculum_metrics import (
+        compute_learning_gain_efficiency,
+        compute_saturation_delay,
+    )
 
     # Try to parse JSON output
     for line in output.strip().split("\n"):
@@ -102,15 +106,27 @@ def _parse_curriculum_metrics(output: str) -> dict[str, Any]:
             try:
                 data = json.loads(line)
                 # Extract key metrics
-                return {
+                accuracy_by_round = data.get("buffer", {}).get("accuracy_by_round")
+                tasks = data.get("tasks", 0)
+
+                metrics = {
                     "frontier_alignment": data.get("frontier_alignment"),
                     "coverage_entropy": data.get("coverage_entropy"),
                     "sampled_blueprints": data.get("sampled_blueprints"),
-                    "tasks": data.get("tasks"),
-                    "accuracy_by_round": data.get("buffer", {}).get("accuracy_by_round"),
+                    "tasks": tasks,
+                    "accuracy_by_round": accuracy_by_round,
                     "sampler_type": data.get("sampler_type"),
                     "scorer_type": data.get("scorer_type"),
                 }
+
+                # Compute curriculum-centric metrics
+                if accuracy_by_round and tasks:
+                    metrics["learning_gain_efficiency"] = compute_learning_gain_efficiency(
+                        accuracy_by_round, tasks
+                    )
+                    metrics["saturation_delay"] = compute_saturation_delay(accuracy_by_round)
+
+                return metrics
             except json.JSONDecodeError:
                 continue
 
