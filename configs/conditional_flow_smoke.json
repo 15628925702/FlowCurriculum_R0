@@ -1,0 +1,8 @@
+{
+  "buffer_path": "data/buffers/smoke",
+  "training_records_path": "runs/smoke/flow_training_records.jsonl",
+  "checkpoint_path": "runs/smoke/conditional_flow.json",
+  "hidden_dim": 64,
+  "epochs": 300,
+  "learning_rate": 0.001
+}

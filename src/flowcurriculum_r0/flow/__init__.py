@@ -1,3 +1,4 @@
+from flowcurriculum_r0.flow.conditional_training import train_conditional_flow
 from flowcurriculum_r0.flow.conditional_velocity import ConditionalVelocityField
 from flowcurriculum_r0.flow.diagnostics import (
     build_flow_trajectory_records,
@@ -63,6 +64,7 @@ __all__ = [
     "sampler_summary",
     "split_flow_records_by_pair",
     "trajectory_diagnostics",
+    "train_conditional_flow",
     "train_linear_flow",
     "train_mlp_flow",
 ]
