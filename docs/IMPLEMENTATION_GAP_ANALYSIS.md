@@ -10,9 +10,9 @@
 
 ## 当前完成度判断
 
-按工程执行计划口径：约 `64%`。
+按工程执行计划口径：约 `66%`。
 
-按论文级方案口径：约 `48%`。
+按论文级方案口径：约 `50%`。
 
 差异原因：当前仓库已经把 Phase 0-3 的低风险 scaffold 跑通，包括 scorer、blueprint latent pair、flow trainer、flow-guided sampler、diagnostics、sampler comparison、run metadata、candidate diversity、第一版 flow eval protocol、diverse retraining、sampler-level diversity guard、checkpoint metadata/fingerprint、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、configurable solver、large scale validation 和 MLP velocity field。但 PDF 里的正式方案还要求真实 Tool-R0 风格 Generator/Solver/Verifier/GRPO、conditional flow with h_t、严格实验、消融和可视化，这些还没有完成。
 
