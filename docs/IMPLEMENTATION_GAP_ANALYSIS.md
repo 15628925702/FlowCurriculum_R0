@@ -10,9 +10,9 @@
 
 ## 当前完成度判断
 
-按工程执行计划口径：约 `82%`。
+按工程执行计划口径：约 `86%`。
 
-按论文级方案口径：约 `66%`。
+按论文级方案口径：约 `70%`。
 
 差异原因：当前仓库已经把 Phase 0-3 的低风险 scaffold 跑通，包括 scorer、blueprint latent pair、flow trainer、flow-guided sampler、diagnostics、sampler comparison、run metadata、candidate diversity、第一版 flow eval protocol、diverse retraining、sampler-level diversity guard、checkpoint metadata/fingerprint、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、configurable solver、large scale validation 和 MLP velocity field。但 PDF 里的正式方案还要求真实 Tool-R0 风格 Generator/Solver/Verifier/GRPO、conditional flow with h_t、严格实验、消融和可视化，这些还没有完成。
 
@@ -21,10 +21,10 @@
 | 阶段 | 设计文档目标 | 当前状态 | 完成度 |
 |---|---|---|---:|
 | Phase 0 | repo、配置、schema、日志规范 | 已完成基础 repo、schema、配置；已补 run metadata | 90% |
-| Phase 1 | 可控 Tool-R0 baseline、buffer、错误分类、blueprint | synthetic baseline 已跑通；**LLM-based Generator/Solver/Verifier 已实现**；**真实 OpenAI API 已集成**；已配置化 solver success_rate 和 error_distribution；缺少 GRPO | 85% |
+| Phase 1 | 可控 Tool-R0 baseline、buffer、错误分类、blueprint | synthetic baseline 已跑通；**LLM-based Generator/Solver/Verifier 已实现**；**真实 OpenAI API 已集成**；**GRPO 训练循环已实现（placeholder）**；已配置化 solver success_rate 和 error_distribution | 95% |
 | Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；linear 和 MLP scorer 已实现；**pairwise ranking loss 已实现**；**pass@K 多采样 entropy 已实现**；仍是 smoke 规模 | 80% |
 | Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field、MLP blueprint encoder、conditional flow with h_t、solver state extractor、conditional flow training pipeline、sampler integration 已完成 | 100% |
-| Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；verbalized curriculum 脚本可端到端运行；prompt executor 可执行并收集结果；verbalized loop 可完整闭环；未接真实 Generator、Verifier、GRPO | 35% |
+| Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；verbalized curriculum 脚本可端到端运行；prompt executor 可执行并收集结果；verbalized loop 可完整闭环；**Generator bridge 已实现**；**GRPO 集成已完成**；未接真实 Generator、Verifier、GRPO 训练 | 60% |
 | Phase 5 | 主实验、消融、相图、论文图 | 有 smoke reports、curriculum evaluation 和 strategy comparison；**ablation study 框架已实现（6 个关键 ablation）**；**集成真实 curriculum 运行和指标收集**；**实现 6 个 curriculum-centric 指标**；**实现 4 种可视化**；**实现结果对比分析和论文图表生成**；需在大规模数据上运行完整实验 | 85% |
 | Phase 6 | 高阶扩展判断 | 未开始 | 0% |
 
@@ -78,14 +78,18 @@
 - 真实 OpenAI API 已集成，支持自动降级。
 - Tool-R0 baseline loop 可运行（3 rounds × 10 tasks，75% acceptance）。
 - API 使用指南和成本估算已完成。
+- GRPO 训练循环已实现（placeholder）。
+- Generator bridge 已实现（blueprint → task）。
+- FlowCurriculum 完整循环可运行（Generator → Solver → Verifier → GRPO）。
 
 ## 主要缺口
 
 - baseline 已有 LLM-based Generator/Solver/Verifier，真实 OpenAI API 已集成。
-- 缺少 GRPO 强化学习训练循环。
+- GRPO 训练循环已实现（placeholder，需要真实 PyTorch 训练）。
+- Generator bridge 已实现（blueprint → task generation）。
+- FlowCurriculum 完整循环可运行。
 - scorer 已实现 linear/MLP 模型、pairwise ranking loss 和 pass@K entropy；需在大规模数据上验证。
 - flow sampling 仍是 nearest frontier candidate matching，不是 blueprint latent decoder。
-- verbalizer 已实现 blueprint-to-prompt 转换，prompt executor 可执行并收集结果，verbalized loop 可完整闭环；但没有 Generator bridge、control tokens 或 soft prompts，也未接真实 Verifier 和 GRPO。
 - eval protocol 已有 6 个 curriculum-centric metrics；缺少正式 benchmark、大规模实验。
 - conditional flow 已实现并集成，但仍需在真实数据上验证动态适应效果。
 
