@@ -10,9 +10,9 @@
 
 ## 当前完成度判断
 
-按工程执行计划口径：约 `58%`。
+按工程执行计划口径：约 `60%`。
 
-按论文级方案口径：约 `41%`。
+按论文级方案口径：约 `43%`。
 
 差异原因：当前仓库已经把 Phase 0-3 的低风险 scaffold 跑通，包括 scorer、blueprint latent pair、flow trainer、flow-guided sampler、diagnostics、sampler comparison、run metadata、candidate diversity、第一版 flow eval protocol、diverse retraining、sampler-level diversity guard、checkpoint metadata/fingerprint、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、configurable solver、large scale validation 和 MLP velocity field。但 PDF 里的正式方案还要求真实 Tool-R0 风格 Generator/Solver/Verifier/GRPO、conditional flow with h_t、严格实验、消融和可视化，这些还没有完成。
 
@@ -25,7 +25,7 @@
 | Phase 2 | richer difficulty scorer | feature/label/export/train/eval/service 已有；linear 和 MLP scorer 已实现；仍是 smoke 规模，无 pass@K 多采样、无 ranking loss | 55% |
 | Phase 3 | blueprint latent flow | pair、training records、linear velocity、diagnostics、sampler comparison、candidate diversity、flow eval protocol、diverse checkpoint、domain diversity guard、checkpoint metadata、diversity-aware pairing/matching、OT pairing、extended diversity dimensions、large scale validation、MLP velocity field 已有；无 conditional h_t | 75% |
 | Phase 4 | flow -> verbalizer -> verifier -> Solver 闭环 | summary prompt scaffold 已有；blueprint verbalization 已实现；verbalized curriculum 脚本可端到端运行；prompt executor 可执行并收集结果；verbalized loop 可完整闭环；未接真实 Generator、Verifier、GRPO | 35% |
-| Phase 5 | 主实验、消融、相图、论文图 | 有 smoke reports 和 curriculum evaluation；无正式 benchmark/ablation/phase portrait | 15% |
+| Phase 5 | 主实验、消融、相图、论文图 | 有 smoke reports、curriculum evaluation 和 strategy comparison；无正式 benchmark/ablation/phase portrait | 25% |
 | Phase 6 | 高阶扩展判断 | 未开始 | 0% |
 
 ## 已经具备的能力
@@ -59,6 +59,7 @@
 - prompt executor 可执行 verbalized prompts 并收集结果。
 - verbalized loop 可完整闭环：baseline -> flow-guided sampling -> verbalization -> execution -> buffer。
 - curriculum evaluation 可输出综合指标：success rate、domain coverage、learning curve。
+- strategy comparison 可对比 baseline_only、frontier_replay、flow_guided，验证 curriculum 效果。
 
 ## 主要缺口
 
