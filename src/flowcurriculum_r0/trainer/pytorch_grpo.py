@@ -145,13 +145,20 @@ class PyTorchGRPOTrainer:
             mean_reward = sum(rewards) / len(rewards) if rewards else 0.0
             prompt = str(task_lookup[task_id].get("query", "")).strip()
             if not prompt:
+                print(f"      Skipped task {task_id}: empty prompt")
                 continue
-            for execution in task_execs:
+            for idx, execution in enumerate(task_execs):
                 advantage = float(execution.get("reward", 0.0)) - mean_reward
+                print(f"      Sample {idx}: reward={execution.get('reward'):.4f}, advantage={advantage:.4f}")
                 if advantage <= 0:
+                    print(f"        Skipped (advantage <= 0)")
                     continue
-                output = str(execution.get("output", "")).strip()
+                # Extract output from trace field (TaskExecutionRecord stores it there)
+                trace = execution.get("trace", [])
+                output = str(trace[0].get("output", "") if trace else "").strip()
+                print(f"        Output length: {len(output)}")
                 if not output:
+                    print(f"        Skipped (empty output)")
                     continue
                 rows.append(
                     {
@@ -161,6 +168,8 @@ class PyTorchGRPOTrainer:
                         "weight": max(0.05, advantage),
                     }
                 )
+                print(f"        Added to training rows")
+        print(f"    DEBUG GRPO: built {len(rows)} training rows")
         return rows
 
     def _tokenize_row(self, row: dict[str, Any]) -> dict[str, Any]:
