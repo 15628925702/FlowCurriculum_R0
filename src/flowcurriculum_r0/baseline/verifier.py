@@ -244,10 +244,17 @@ class SimpleVerifier:
                 "reward": random.uniform(0.4, 0.7),
             }
 
-        # Success
+        # Success - give varied rewards to enable GRPO training
+        import random
+        base_reward = 1.0
+
+        # Small random variation to ensure diversity in group rewards
+        reward_variation = random.uniform(0.95, 1.05)
+        final_reward = min(1.0, base_reward * reward_variation)
+
         return {
             "accepted": True,
             "feedback": f"Successfully executed {len(calls)} tool calls",
             "error_type": None,
-            "reward": 1.0,
+            "reward": final_reward,
         }

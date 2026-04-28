@@ -219,6 +219,7 @@ def run_flowcurriculum_complete(
 
         if round_id > 1:
             print("  Training Solver with GRPO...")
+            print(f"    DEBUG: all_task_records={len(all_task_records)}, all_execution_records={len(all_execution_records)}")
             train_metrics = grpo_trainer.train(
                 [task.to_dict() for task in all_task_records],
                 [execution.to_dict() for execution in all_execution_records],

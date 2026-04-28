@@ -1,21 +1,23 @@
 # 下一步行动清单
 
-## A 级
+## A 级（当前正在做）
 
-- 跑并记录短版 solver-writeback smoke 最终结果
-- 跑 full-system / baseline / no-flow 三组全量实验
+- ✅ 修复实验区分度问题（已完成：75% 通过率）
+- ✅ 修复 verifier 从 gold_calls 构建 oracle_spec（已完成）
+- 🔄 修复 GRPO 训练信号问题（正在验证）
+- ⏳ 验证 num_updates > 0 后运行完整三组对比实验
+
+## B 级（小规模验证通过后）
+
+- 运行 full-system / baseline / no-flow 全量实验（500 tasks）
+- 验证 adapter 写回后 solver 行为确实变化
 - 用真实结果刷新主图和结论
 
-## B 级
+## C 级（全量实验后）
 
 - 根据全量实验结果补充论文级实验分析
 - 统一实验配置命名，清理过时 config
 - 视结果决定是否增强 verifier 语义判断
-
-## C 级
-
-- 进一步增强 GRPO 训练日志与对比指标
-- 评估是否需要更强的 adapter 生命周期管理
 
 ## 当前不要做的事
 

@@ -128,6 +128,7 @@ class PyTorchGRPOTrainer:
         tasks: list[dict[str, Any]],
         executions: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
+        print(f"    DEBUG GRPO: tasks={len(tasks)}, executions={len(executions)}")
         task_lookup = {task["task_id"]: task for task in tasks if "task_id" in task}
         grouped: dict[str, list[dict[str, Any]]] = {}
         for execution in executions:
@@ -135,9 +136,12 @@ class PyTorchGRPOTrainer:
             if task_id and task_id in task_lookup:
                 grouped.setdefault(task_id, []).append(execution)
 
+        print(f"    DEBUG GRPO: grouped into {len(grouped)} task groups")
         rows = []
         for task_id, task_execs in grouped.items():
+            print(f"    DEBUG GRPO: task {task_id} has {len(task_execs)} executions")
             rewards = [float(ex.get("reward", 0.0)) for ex in task_execs]
+            print(f"    DEBUG GRPO: rewards={rewards}")
             mean_reward = sum(rewards) / len(rewards) if rewards else 0.0
             prompt = str(task_lookup[task_id].get("query", "")).strip()
             if not prompt:
