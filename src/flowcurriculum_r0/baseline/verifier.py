@@ -141,10 +141,12 @@ class SimpleVerifier:
 
         # Execute tool calls
         results = []
+        observed_calls = []
         for call in calls:
             try:
                 result = api_simulator.execute(call["api"], call["params"])
                 results.append(result)
+                observed_calls.append(call)
             except Exception as e:
                 return {
                     "accepted": False,
@@ -161,6 +163,61 @@ class SimpleVerifier:
                 "error_type": "api_error",
                 "reward": 0.3,
             }
+
+        # Check oracle_spec or gold_calls for strict verification
+        oracle_spec = task.get("oracle_spec", {})
+        gold_calls = task.get("gold_calls", [])
+
+        # Build oracle_spec from gold_calls if not present
+        if not oracle_spec and gold_calls:
+            oracle_spec = {
+                "required_calls": [call["name"] for call in gold_calls],
+                "optional_calls": [],
+                "required_params": {call["name"]: call.get("arguments", {}) for call in gold_calls}
+            }
+
+        if oracle_spec:
+            required_calls = list(oracle_spec.get("required_calls", []))
+            optional_calls = set(oracle_spec.get("optional_calls", []))
+            called_names = [call["api"] for call in observed_calls]
+
+            for required_call in required_calls:
+                if required_call not in called_names:
+                    return {
+                        "accepted": False,
+                        "feedback": f"Missing required call: {required_call}",
+                        "error_type": "structural",
+                        "reward": 0.0,
+                    }
+
+            for call in observed_calls:
+                expected_params = oracle_spec.get("required_params", {}).get(call["api"], {})
+                for key, expected_value in expected_params.items():
+                    actual_value = call["params"].get(key)
+                    if actual_value != expected_value:
+                        return {
+                            "accepted": False,
+                            "feedback": f"Wrong parameter for {call['api']}.{key}",
+                            "error_type": "grounding",
+                            "reward": 0.0,
+                        }
+
+            if oracle_spec.get("must_check_menu") and "get_menu" not in called_names:
+                return {
+                    "accepted": False,
+                    "feedback": "Menu inspection required before booking",
+                    "error_type": "semantic",
+                    "reward": 0.0,
+                }
+
+            extraneous = [name for name in called_names if name not in set(required_calls) | optional_calls]
+            if extraneous:
+                return {
+                    "accepted": False,
+                    "feedback": f"Unexpected tool calls: {', '.join(extraneous)}",
+                    "error_type": "structural",
+                    "reward": 0.0,
+                }
 
         # Random failure for difficulty
         if self.failure_rate > 0 and random.random() < self.failure_rate:

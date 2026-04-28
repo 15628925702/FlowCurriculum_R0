@@ -2,30 +2,32 @@
 
 ## A 级
 
-- 完成 solver 训练结果写回当前在线 solver 的闭环
-- 让 GRPO 训练对象与在线 solver 使用同一底模/adapter 体系
-- 在 complete loop 中补齐 repair / dedup
-- 跑 full-system / baseline / no-flow 全量实验
+- 跑并记录短版 solver-writeback smoke 最终结果
+- 跑 full-system / baseline / no-flow 三组全量实验
+- 用真实结果刷新主图和结论
 
 ## B 级
 
-- 更新论文图表使用最新真实实验数据
+- 根据全量实验结果补充论文级实验分析
 - 统一实验配置命名，清理过时 config
-- 扩展 run metadata 到独立 `run_metadata.json`
+- 视结果决定是否增强 verifier 语义判断
 
 ## C 级
 
-- 再考虑更强 verifier 或 semantic judge 集成
-- 评估是否需要更强的 adapter 管理和 checkpoint 切换机制
+- 进一步增强 GRPO 训练日志与对比指标
+- 评估是否需要更强的 adapter 生命周期管理
 
 ## 当前不要做的事
 
-- 不要再新增平行实现主线
-- 不要再把根目录当作状态文档堆放区
-- 不要把 smoke 结果表述成最终论文结果
+- 不要再新增平行主线
+- 不要把 smoke 结果表述成最终论文结论
+- 不要在全量实验前频繁改动核心配置
 
 ## 本轮完成标准
 
-1. 根目录散乱 markdown 收敛到 canonical 文档体系
-2. v1 快照保留，v2 继续开发
-3. 主循环文档、状态、实验索引全部更新到最新
+1. base model 与 adapter 权重分离
+2. solver 支持 adapter reload
+3. generator / solver 后端同步
+4. group-relative 多样本结构接入
+5. repair / dedup 接入 complete loop
+6. 留下可直接执行的全量实验命令

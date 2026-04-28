@@ -42,7 +42,9 @@ class DifficultyScorer(nn.Module):
             h_t = h_t.expand(z.size(0), -1)
 
         features = torch.cat([z, h_t], dim=-1)
-        return self.scorer(features)
+        learned_score = self.scorer(features)
+        heuristic_score = self._heuristic_prior(z, h_t)
+        return 0.5 * learned_score + 0.5 * heuristic_score
 
     def compute_learning_gain(
         self,
@@ -121,3 +123,24 @@ class DifficultyScorer(nn.Module):
             loss = torch.tensor(0.0)
 
         return loss
+
+    def _heuristic_prior(self, z: torch.Tensor, h_t: torch.Tensor) -> torch.Tensor:
+        """A deterministic prior that stabilizes early frontier construction."""
+        # Blueprint encoder is deterministic: dimensions 0..13 are structural features,
+        # 14/15 are hashed categorical terms, and later dimensions are zero padded.
+        menu_size = z[:, 0:1]
+        call_depth = z[:, 2:3]
+        dependency_density = z[:, 3:4]
+        lexical_specificity = z[:, 8:9]
+        repairability = z[:, 13:14]
+        solver_success = h_t[:, 0:1]
+        # Prefer tasks that are somewhat complex but still repairable; as solver gets
+        # stronger, frontier should shift toward higher-complexity tasks.
+        return (
+            0.20 * menu_size
+            + 0.35 * call_depth
+            + 0.25 * dependency_density
+            + 0.10 * lexical_specificity
+            + 0.25 * repairability
+            - 0.20 * solver_success
+        )

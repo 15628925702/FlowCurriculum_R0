@@ -43,13 +43,25 @@ class CurriculumPoolManager:
         if scores.dim() == 2:
             scores = scores.squeeze(-1)
 
+        if len(scores) == 0:
+            return (
+                torch.empty(0, latents.size(1)),
+                torch.empty(0, latents.size(1)),
+                [],
+                [],
+            )
+
+        score_values = scores.detach().cpu()
+        source_quantile_value = torch.quantile(score_values, 0.35).item()
+        frontier_quantile_value = torch.quantile(score_values, 0.65).item()
+
         # Source pool: low value but stable (verified)
-        source_mask = (scores < self.source_threshold) & \
+        source_mask = (scores <= source_quantile_value) & \
                       torch.tensor([t.get("verified", False) for t in tasks])
         source_indices = torch.where(source_mask)[0].tolist()
 
         # Frontier pool: high value at competence frontier
-        frontier_mask = scores > self.frontier_threshold
+        frontier_mask = scores >= frontier_quantile_value
         frontier_indices = torch.where(frontier_mask)[0].tolist()
 
         # Limit pool sizes

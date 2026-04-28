@@ -45,12 +45,23 @@ def run_flowcurriculum_complete(
         model=config.get("generator_model", "gpt-4"),
         temperature=float(config.get("generator_temperature", 0.7)),
         use_tools=use_tools,
+        backend=str(config.get("generator_backend", "api")),
+        local_model_path=config.get("local_model_path"),
     )
     solver = LLMSolver(
         model=config.get("solver_model", "gpt-4"),
         temperature=float(config.get("solver_temperature", 0.0)),
         use_tools=use_tools,
+        backend=str(config.get("solver_backend", "api")),
+        local_model_path=config.get("local_model_path"),
+        adapter_path=config.get("initial_adapter_path"),
     )
+    if (
+        getattr(generator, "backend", None) == "hf_local_base"
+        and getattr(solver, "backend", None) == "hf_local_adapter"
+        and getattr(solver, "runtime", None) is not None
+    ):
+        generator.bind_runtime(solver.runtime)
 
     verifier_config = config.get("verifier", {})
     verifier = SimpleVerifier(
@@ -100,6 +111,10 @@ def run_flowcurriculum_complete(
     tasks_per_round = int(config.get("tasks_per_round", 50))
     warmup_rounds = int(config.get("warmup_rounds", 2))
     flow_batch_limit = int(config.get("flow_batch_limit", 32))
+    enable_repair = bool(config.get("enable_repair", True))
+    enable_dedup = bool(config.get("enable_dedup", True))
+    run_name = str(config.get("run_name", "flowcurriculum_complete"))
+    checkpoint_dir = root / "runs" / run_name / "checkpoints"
 
     all_task_records: list[TaskRecord] = []
     all_execution_records: list[TaskExecutionRecord] = []
@@ -114,7 +129,7 @@ def run_flowcurriculum_complete(
 
         if round_id <= warmup_rounds or not use_flow or not accepted_entries:
             print("  [Warm-up] Running original Tool-R0...")
-            round_tasks, round_execs = _generate_round_tasks(
+            round_tasks, round_exec_groups = _generate_round_tasks(
                 generator=generator,
                 solver=solver,
                 verifier=verifier,
@@ -126,6 +141,8 @@ def run_flowcurriculum_complete(
                 flow_sampler=flow_sampler,
                 solver_state=solver_state,
                 source_latents=None,
+                enable_repair=enable_repair,
+                enable_dedup=enable_dedup,
             )
             flow_metrics = {"flow_pairs": 0, "flow_loss": 0.0, "source_pool": 0, "frontier_pool": 0}
         else:
@@ -143,7 +160,7 @@ def run_flowcurriculum_complete(
                 pool_manager=pool_manager,
                 batch_limit=flow_batch_limit,
             )
-            round_tasks, round_execs = _generate_round_tasks(
+            round_tasks, round_exec_groups = _generate_round_tasks(
                 generator=generator,
                 solver=solver,
                 verifier=verifier,
@@ -155,17 +172,29 @@ def run_flowcurriculum_complete(
                 flow_sampler=flow_sampler,
                 solver_state=solver_state,
                 source_latents=flow_context["source_latents"],
+                enable_repair=enable_repair,
+                enable_dedup=enable_dedup,
             )
             flow_metrics = flow_context["metrics"]
 
         round_task_records = []
         round_execution_records = []
         newly_accepted = []
-        for task_payload, execution_payload in zip(round_tasks, round_execs, strict=True):
+        for task_payload, execution_group in zip(round_tasks, round_exec_groups, strict=True):
             task_record = _task_record_from_payload(task_payload, round_id)
-            execution_record = _execution_record_from_payload(task_payload, execution_payload, round_id)
+            best_execution = max(execution_group, key=lambda execution: float(execution.get("reward", 0.0)))
+            execution_record = _execution_record_from_payload(task_payload, best_execution, round_id)
             round_task_records.append(task_record)
             round_execution_records.append(execution_record)
+
+            for sample_index, sample_execution in enumerate(execution_group):
+                sampled_record = _execution_record_from_payload(
+                    task_payload,
+                    sample_execution,
+                    round_id,
+                    solver_id=f"llm_solver_sample_{sample_index}",
+                )
+                all_execution_records.append(sampled_record)
 
             if execution_record.reward >= 1.0:
                 blueprint = extract_blueprint(task_record)
@@ -187,19 +216,21 @@ def run_flowcurriculum_complete(
                 buffer.append_blueprints([entry["blueprint"] for entry in newly_accepted])
 
         all_task_records.extend(round_task_records)
-        all_execution_records.extend(round_execution_records)
 
         if round_id > 1:
             print("  Training Solver with GRPO...")
             train_metrics = grpo_trainer.train(
                 [task.to_dict() for task in all_task_records],
                 [execution.to_dict() for execution in all_execution_records],
-                root / "runs" / "flowcurriculum_complete" / "checkpoints",
+                checkpoint_dir,
             )
+            adapter_path = train_metrics.get("adapter_path")
+            if adapter_path:
+                solver.reload_adapter(adapter_path)
             print(
-                f"  GRPO: loss={train_metrics.get('loss', train_metrics.get('avg_loss', 0.0)):.3f}, "
-                f"updates={train_metrics.get('num_updates', 0)}"
-            )
+                    f"  GRPO: loss={train_metrics.get('loss', train_metrics.get('avg_loss', 0.0)):.3f}, "
+                    f"updates={train_metrics.get('num_updates', 0)}"
+                )
         else:
             train_metrics = {"loss": 0.0, "num_updates": 0}
 
@@ -229,7 +260,8 @@ def run_flowcurriculum_complete(
         )
 
     total_tasks = len(all_task_records)
-    accepted_tasks = sum(1 for execution in all_execution_records if execution.reward >= 1.0)
+    accepted_tasks = sum(1 for execution in round_execution_records if execution.reward >= 1.0) if round_metrics else 0
+    accepted_tasks = sum(metric["accepted_tasks"] for metric in round_metrics)
     acceptance_rate = accepted_tasks / total_tasks if total_tasks > 0 else 0.0
 
     return {
@@ -256,10 +288,15 @@ def _generate_round_tasks(
     flow_sampler: FlowCurriculumSampler,
     solver_state: torch.Tensor,
     source_latents: torch.Tensor | None,
+    enable_repair: bool,
+    enable_dedup: bool,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     tasks = []
-    executions = []
+    execution_groups = []
+    seen_prompts: set[str] = set()
     tool_menu = None
+    solver_samples_per_task = int(config.get("solver_samples_per_task", 2))
+    solver_sample_temperature = float(config.get("solver_sample_temperature", 0.3))
     if config.get("use_tools", False):
         from flowcurriculum_r0.tools.api_definitions import get_tool_menu
 
@@ -277,17 +314,82 @@ def _generate_round_tasks(
         )
         task["blueprint"] = blueprint
         task["task_id"] = f"{task['task_id']}-r{round_id:02d}-{index:03d}"
+        if enable_dedup:
+            task = _deduplicate_task(task, seen_prompts)
 
-        execution = solver.solve_task(task["prompt"], tools=tool_menu)
-        verification = verifier.verify_execution(task, execution, api_simulator)
-        execution["success"] = verification["accepted"]
-        execution["reward"] = verification.get("reward", 1.0 if verification["accepted"] else 0.0)
-        execution["error_type"] = verification.get("error_type", "none")
-        task["solver_output"] = execution.get("output", "")
+        group = []
+        for sample_index in range(solver_samples_per_task):
+            temperature_override = 0.0 if sample_index == 0 else solver_sample_temperature
+            execution = solver.solve_task(
+                task["prompt"],
+                tools=tool_menu,
+                temperature_override=temperature_override,
+            )
+            verification = verifier.verify_execution(task, execution, api_simulator)
+            if enable_repair and not verification["accepted"]:
+                execution, verification = _repair_execution(
+                    solver=solver,
+                    verifier=verifier,
+                    task=task,
+                    execution=execution,
+                    verification=verification,
+                    tools=tool_menu,
+                    api_simulator=api_simulator,
+                )
+            execution["success"] = verification["accepted"]
+            execution["reward"] = verification.get("reward", 1.0 if verification["accepted"] else 0.0)
+            execution["error_type"] = verification.get("error_type", "none")
+            execution["repaired"] = bool(execution.get("repaired", False))
+            execution["sample_index"] = sample_index
+            group.append(execution)
+        best_execution = max(group, key=lambda execution: float(execution.get("reward", 0.0)))
+        task["solver_output"] = best_execution.get("output", "")
         tasks.append(task)
-        executions.append(execution)
+        execution_groups.append(group)
 
-    return tasks, executions
+    return tasks, execution_groups
+
+
+def _deduplicate_task(task: dict[str, Any], seen_prompts: set[str]) -> dict[str, Any]:
+    prompt = str(task.get("prompt", "")).strip()
+    normalized = " ".join(prompt.lower().split())
+    if normalized not in seen_prompts:
+        seen_prompts.add(normalized)
+        return task
+
+    dedup_index = 2
+    while normalized in seen_prompts:
+        prompt = f"{task['prompt']} Variant {dedup_index}."
+        normalized = " ".join(prompt.lower().split())
+        dedup_index += 1
+    task["prompt"] = prompt
+    seen_prompts.add(normalized)
+    return task
+
+
+def _repair_execution(
+    *,
+    solver: LLMSolver,
+    verifier: SimpleVerifier,
+    task: dict[str, Any],
+    execution: dict[str, Any],
+    verification: dict[str, Any],
+    tools: list[dict[str, Any]] | None,
+    api_simulator: Any,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    repairable_errors = {"no_tool_calls", "format", "insufficient_output", "empty_output"}
+    error_type = str(verification.get("error_type") or "")
+    if error_type not in repairable_errors:
+        return execution, verification
+
+    repair_prompt = (
+        task["prompt"]
+        + "\n\nRepair instruction: output valid tool calls only, strictly using the required format."
+    )
+    repaired_execution = solver.solve_task(repair_prompt, tools=tools)
+    repaired_verification = verifier.verify_execution(task, repaired_execution, api_simulator)
+    repaired_execution["repaired"] = True
+    return repaired_execution, repaired_verification
 
 
 def _prepare_flow_context(
@@ -421,11 +523,16 @@ def _task_record_from_payload(task: dict[str, Any], round_id: int) -> TaskRecord
     )
 
 
-def _execution_record_from_payload(task: dict[str, Any], execution: dict[str, Any], round_id: int) -> TaskExecutionRecord:
+def _execution_record_from_payload(
+    task: dict[str, Any],
+    execution: dict[str, Any],
+    round_id: int,
+    solver_id: str = "llm_solver",
+) -> TaskExecutionRecord:
     return TaskExecutionRecord(
         task_id=str(task["task_id"]),
         round_id=round_id,
-        solver_id="llm_solver",
+        solver_id=solver_id,
         success=bool(execution.get("success", False)),
         reward=float(execution.get("reward", 0.0)),
         error_type=ErrorType(execution.get("error_type", "none") or "none"),

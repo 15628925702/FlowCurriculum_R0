@@ -3,6 +3,9 @@ from __future__ import annotations
 import torch
 
 from flowcurriculum_r0.baseline.llm_api import _placeholder_response
+from flowcurriculum_r0.baseline.llm_solver import LLMSolver
+from flowcurriculum_r0.baseline.flowcurriculum_complete import _deduplicate_task
+from flowcurriculum_r0.trainer.grpo_trainer import GRPOTrainer
 from flowcurriculum_r0.curriculum.blueprint_encoder import BlueprintEncoder
 from flowcurriculum_r0.curriculum.difficulty_scorer import DifficultyScorer
 from flowcurriculum_r0.curriculum.flow_model import ConditionalFlowModel
@@ -87,3 +90,52 @@ def test_flow_sampler_uses_reference_blueprints_for_decoding() -> None:
     decoded = sampler.latent_to_blueprint(latents[1])
     assert decoded["domain"] == "travel"
     assert decoded["call_depth"] == 3
+
+
+def test_solver_exposes_adapter_reload_only_for_local_backend() -> None:
+    solver = LLMSolver(backend="api")
+    try:
+        solver.reload_adapter("/tmp/adapter")
+    except RuntimeError as exc:
+        assert "hf_local_adapter" in str(exc)
+    else:
+        raise AssertionError("Expected reload_adapter guard for api backend")
+
+
+def test_solver_accepts_temperature_override() -> None:
+    solver = LLMSolver(backend="api", temperature=0.0)
+    result = solver.solve_task("simple task", temperature_override=0.5)
+    assert "output" in result
+
+
+def test_grpo_lightweight_backend_returns_checkpoint_path(tmp_path) -> None:
+    trainer = GRPOTrainer(prefer_pytorch=False)
+    result = trainer.train(
+        tasks=[{"task_id": "t1", "query": "test"}],
+        executions=[{"task_id": "t1", "reward": 1.0}],
+        output_dir=tmp_path,
+    )
+    assert "checkpoint_path" in result
+    assert result["backend"] == "lightweight"
+
+
+def test_group_relative_advantage_prefers_multi_sample_task_groups() -> None:
+    trainer = GRPOTrainer(prefer_pytorch=False)
+    task_groups = {
+        "t1": [{"reward": 1.0}, {"reward": 0.0}],
+        "t2": [{"reward": 0.2}, {"reward": 0.2}],
+    }
+    advantages = trainer._compute_advantages(task_groups)
+    assert advantages["t1"] > 0
+    assert advantages["t2"] == 0
+
+
+def test_deduplicate_task_appends_variant_suffix() -> None:
+    seen = set()
+    task1 = {"prompt": "Do the thing."}
+    task2 = {"prompt": "Do the thing."}
+    out1 = _deduplicate_task(task1, seen)
+    out2 = _deduplicate_task(task2, seen)
+    assert out1["prompt"] == "Do the thing."
+    assert out2["prompt"].startswith("Do the thing.")
+    assert out2["prompt"] != out1["prompt"]

@@ -3,19 +3,31 @@
   "buffer_dir": "data/buffers/no_flow_500",
   "num_rounds": 10,
   "tasks_per_round": 50,
+  "warmup_rounds": 2,
   "domain": "restaurant",
-  "generator_model": "gpt-3.5-turbo",
+  "generator_model": "Qwen2.5-VL-7B-Instruct",
   "generator_temperature": 0.7,
-  "solver_model": "gpt-3.5-turbo",
+  "generator_backend": "hf_local_base",
+  "solver_model": "Qwen2.5-VL-7B-Instruct",
   "solver_temperature": 0.0,
+  "solver_backend": "hf_local_adapter",
+  "local_model_path": "/root/models/Qwen2.5-VL-7B-Instruct",
+  "solver_samples_per_task": 2,
+  "solver_sample_temperature": 0.3,
   "use_tools": true,
   "seed": 44,
+  "latent_dim": 16,
+  "state_dim": 64,
   "verifier": {
-    "strict": false,
-    "failure_rate": 0.3
+    "strict": true,
+    "failure_rate": 0.0
   },
   "use_flow": false,
   "learning_rate": 1e-5,
   "batch_size": 8,
-  "use_pytorch_grpo": false
+  "grpo_epochs": 1,
+  "grpo_model_name": "/root/models/Qwen2.5-VL-7B-Instruct",
+  "use_pytorch_grpo": true,
+  "enable_repair": true,
+  "enable_dedup": true
 }

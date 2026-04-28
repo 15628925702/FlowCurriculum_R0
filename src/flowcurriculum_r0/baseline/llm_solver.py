@@ -4,27 +4,48 @@ from __future__ import annotations
 from typing import Any
 
 from flowcurriculum_r0.baseline.llm_api import call_openai_api
+from flowcurriculum_r0.baseline.local_runtime import get_local_runtime
 
 
 class LLMSolver:
     """LLM-based task solver."""
 
-    def __init__(self, model: str = "gpt-4", temperature: float = 0.0, use_tools: bool = False):
+    def __init__(
+        self,
+        model: str = "gpt-4",
+        temperature: float = 0.0,
+        use_tools: bool = False,
+        backend: str = "api",
+        local_model_path: str | None = None,
+        adapter_path: str | None = None,
+    ):
         """Initialize solver.
 
         Args:
             model: LLM model name
             temperature: Sampling temperature
             use_tools: Whether to output tool calls
+            backend: `api` or `hf_local_adapter`
+            local_model_path: Optional local model path for HF backend
+            adapter_path: Optional initial LoRA adapter path
         """
         self.model = model
         self.temperature = temperature
         self.use_tools = use_tools
+        self.backend = backend
+        self.local_model_path = local_model_path
+        self.runtime = None
+
+        if self.backend == "hf_local_adapter":
+            self.runtime = get_local_runtime(model_path=local_model_path)
+            if adapter_path:
+                self.runtime.reload_adapter(adapter_path)
 
     def solve_task(
         self,
         task_prompt: str,
         tools: list[dict[str, Any]] | None = None,
+        temperature_override: float | None = None,
     ) -> dict[str, Any]:
         """Solve a task using LLM.
 
@@ -39,7 +60,7 @@ class LLMSolver:
         prompt = self._build_solver_prompt(task_prompt, tools)
 
         # Call LLM
-        response = self._call_llm(prompt)
+        response = self._call_llm(prompt, temperature_override=temperature_override)
 
         # Parse response
         result = self._parse_solver_response(response)
@@ -75,17 +96,32 @@ class LLMSolver:
 
         return prompt
 
-    def _call_llm(self, prompt: str) -> str:
+    def _call_llm(self, prompt: str, temperature_override: float | None = None) -> str:
         """Call LLM API.
 
         In production, this calls OpenAI/Anthropic API.
         Falls back to placeholder if API unavailable.
         """
+        temperature = self.temperature if temperature_override is None else temperature_override
+        if self.backend == "hf_local_adapter":
+            assert self.runtime is not None
+            return self.runtime.generate(
+                prompt,
+                temperature=temperature,
+                max_new_tokens=256,
+                use_adapter=True,
+            )
         return call_openai_api(
             prompt=prompt,
             model=self.model,
-            temperature=self.temperature,
+            temperature=temperature,
         )
+
+    def reload_adapter(self, adapter_path: str) -> None:
+        if self.backend != "hf_local_adapter":
+            raise RuntimeError("reload_adapter is only supported for hf_local_adapter backend")
+        assert self.runtime is not None
+        self.runtime.reload_adapter(adapter_path)
 
     def _parse_solver_response(self, response: str) -> dict[str, Any]:
         """Parse LLM response into execution result."""
