@@ -245,11 +245,11 @@ class SimpleVerifier:
             }
 
         # Success - give varied rewards to enable GRPO training
-        import random
         base_reward = 1.0
 
         # Small random variation to ensure diversity in group rewards
-        reward_variation = random.uniform(0.95, 1.05)
+        import random as rnd
+        reward_variation = rnd.uniform(0.95, 1.05)
         final_reward = min(1.0, base_reward * reward_variation)
 
         return {
