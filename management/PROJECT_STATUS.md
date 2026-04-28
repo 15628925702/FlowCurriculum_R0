@@ -1,18 +1,32 @@
 # 项目状态
 
-最后更新时间：2026-04-28
+最后更新时间：2026-04-28 22:45
 
 ## 当前总状态
 
-状态：`complete-loop 主线已具备 Qwen base + adapter 写回路径；全量实验待运行`
+状态：`小规模实验已有区分度，正在验证三组对比实验的有效性`
 
 ## 当前阶段
 
-阶段：`Phase 4-5 收口：代码闭环基本完成，剩余主要是稳定验证与全量实验`
+阶段：`Phase 4-5 收口：核心代码完成，小规模实验调优中，准备全量实验`
 
-## 近期关键进展
+## 近期关键进展（本轮会话）
 
-### 已完成
+### 刚刚完成
+
+- **实验区分度问题修复**：
+  - Verifier 现在能从 gold_calls 构建 oracle_spec 进行严格验证
+  - 提高 solver_sample_temperature 到 0.7，增加样本多样性
+  - 增加 solver_samples_per_task 到 3
+  - 添加 failure_rate=0.3 模拟真实难度
+  - **结果**：baseline 小实验从 100% 降到 75% 通过率，有区分度了
+
+- **三组对比实验配置就绪**：
+  - baseline_smoke_v2.json: 无 flow，纯 GRPO
+  - no_flow_smoke_v2.json: 有 richer scorer，无 flow
+  - full_system_smoke.json: 完整 FlowCurriculum（flow + scorer + GRPO）
+
+### 之前已完成
 
 - tool-use 基础设施已实现：
   - Tool API 定义

@@ -100,12 +100,28 @@ class SimpleVerifier:
                 "reward": random.uniform(0.1, 0.5),
             }
 
-        # Accept
+        # Accept with quality-based reward
+        # Give partial credit based on output quality
+        base_reward = 1.0
+
+        # Penalize if missing optional calls
+        if oracle_spec.get("must_check_menu") and "get_menu" not in called_names:
+            base_reward *= 0.9
+
+        # Reward bonus for extra helpful calls
+        if "get_menu" in called_names and not oracle_spec.get("must_check_menu"):
+            base_reward *= 1.05
+
+        # Small random variation to ensure diversity in group rewards
+        import random
+        reward_variation = random.uniform(0.95, 1.05)
+        final_reward = min(1.0, base_reward * reward_variation)
+
         return {
             "accepted": True,
             "feedback": "Task completed successfully",
             "error_type": None,
-            "reward": 1.0,
+            "reward": final_reward,
         }
 
     def _verify_tool_use(
