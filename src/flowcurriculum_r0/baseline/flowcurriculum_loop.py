@@ -29,19 +29,34 @@ def run_flowcurriculum_with_grpo(
     buffer_dir = root / config.get("buffer_dir", "data/buffers/flowcurriculum")
     buffer = TaskBuffer(buffer_dir)
 
+    # Tool-use mode
+    use_tools = config.get("use_tools", False)
+    api_simulator = None
+    if use_tools:
+        from flowcurriculum_r0.tools.api_simulator import APISimulator
+        api_simulator = APISimulator(seed=config.get("seed", 42))
+
     # Components
     generator = LLMGenerator(
         model=config.get("generator_model", "gpt-4"),
         temperature=config.get("generator_temperature", 0.7),
+        use_tools=use_tools,
     )
     bridge = GeneratorBridge(generator)
 
     solver = LLMSolver(
         model=config.get("solver_model", "gpt-4"),
         temperature=config.get("solver_temperature", 0.0),
+        use_tools=use_tools,
     )
 
-    verifier = SimpleVerifier(strict=config.get("strict_verification", False))
+    # Verifier configuration
+    verifier_config = config.get("verifier", {})
+    verifier = SimpleVerifier(
+        strict=verifier_config.get("strict", config.get("strict_verification", False)),
+        failure_rate=verifier_config.get("failure_rate", 0.0),
+        use_tools=use_tools,
+    )
 
     grpo_trainer = GRPOTrainer(
         learning_rate=config.get("learning_rate", 1e-5),
@@ -61,14 +76,23 @@ def run_flowcurriculum_with_grpo(
         print(f"\n=== Round {round_id} ===")
 
         for i in range(tasks_per_round):
-            # Generate task (baseline for now)
-            task = generator.generate_task(domain=config.get("domain", "restaurant"))
+            # Get tool menu if using tools
+            tool_menu = None
+            if use_tools:
+                from flowcurriculum_r0.tools.api_definitions import get_tool_menu
+                tool_menu = get_tool_menu(config.get("domain", "restaurant"))
+
+            # Generate task
+            task = generator.generate_task(
+                domain=config.get("domain", "restaurant"),
+                tool_menu=tool_menu,
+            )
 
             # Solve
-            execution = solver.solve_task(task["prompt"])
+            execution = solver.solve_task(task["prompt"], tools=tool_menu)
 
             # Verify
-            verification = verifier.verify_execution(task, execution)
+            verification = verifier.verify_execution(task, execution, api_simulator)
 
             # Record
             task_record = TaskRecord(
@@ -89,7 +113,7 @@ def run_flowcurriculum_with_grpo(
                 round_id=round_id,
                 solver_id="llm_solver",
                 success=execution["success"],
-                reward=1.0 if verification["accepted"] else 0.0,
+                reward=verification.get("reward", 1.0 if verification["accepted"] else 0.0),
                 error_type=ErrorType(verification.get("error_type", "none")) if verification.get("error_type") else ErrorType.NONE,
                 steps=len(execution.get("steps", [])),
             )
@@ -115,7 +139,7 @@ def run_flowcurriculum_with_grpo(
 
     # Summary
     total_tasks = len(all_tasks)
-    accepted_tasks = sum(1 for ex in all_executions if ex["reward"] > 0)
+    accepted_tasks = sum(1 for ex in all_executions if ex["reward"] >= 1.0)
     acceptance_rate = accepted_tasks / total_tasks if total_tasks > 0 else 0.0
 
     return {

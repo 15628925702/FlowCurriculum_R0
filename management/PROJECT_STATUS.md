@@ -4,11 +4,57 @@
 
 ## 当前总状态
 
-状态：`Phase 0-5 已完成 100%，系统框架完整，但实验结果需要修复`
+状态：`阶段 2 完成 - Tool-Use 系统已实现，大规模实验运行中`
 
 ## 当前阶段
 
-阶段：`修复实验结果，分两阶段：(1) 可发表状态 (2) 顶会水平`
+阶段：`阶段 2: 修复到顶会水平 - Tool-Use 系统实现完成`
+
+## 最新进展（2026-04-28）
+
+### 阶段 2: Tool-Use 系统实现
+
+**已完成**:
+- ✓ 实现 10 个真实 Tool API（restaurant, travel 领域）
+- ✓ 实现 API 模拟器（支持所有 API）
+- ✓ 实现工具调用解析器（支持多种格式）
+- ✓ 修改 Generator 生成 tool-use 任务
+- ✓ 修改 Solver 输出工具调用
+- ✓ 修改 Verifier 验证工具调用
+- ✓ 集成到 flowcurriculum_loop
+- ✓ 小规模测试通过（20 tasks, 35% 接受率）
+- ⏳ 大规模实验运行中（500 tasks）
+
+**小规模测试结果**:
+```json
+{
+  "total_tasks": 20,
+  "accepted_tasks": 7,
+  "acceptance_rate": 0.35
+}
+```
+
+**技术实现**:
+1. **Tool API 定义** (api_definitions.py):
+   - 10 个 API: search_restaurants, book_table, check_availability, get_menu, search_flights, book_flight, search_hotels, book_hotel, get_weather, calculate_distance
+   - 每个 API 包含完整的参数定义和返回值说明
+
+2. **API 模拟器** (api_simulator.py):
+   - 模拟真实 API 执行
+   - 返回合理的模拟数据
+   - 包含错误处理
+   - 支持随机种子保证可复现性
+
+3. **工具调用解析器** (parser.py):
+   - 支持 XML 格式: `<tool>api_name(param1="value1")</tool>`
+   - 支持 JSON 格式: `{"tool": "api_name", "params": {...}}`
+   - 支持函数格式: `api_name(param1="value1")`
+
+4. **Generator/Solver/Verifier 修改**:
+   - 添加 `use_tools` 参数
+   - Generator 生成需要工具调用的任务
+   - Solver 输出工具调用格式
+   - Verifier 解析、执行、验证工具调用
 
 ## 已完成
 

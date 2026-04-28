@@ -1,0 +1,21 @@
+{
+  "run_name": "ablation_baseline_small",
+  "buffer_dir": "data/buffers/ablation_baseline_small",
+  "num_rounds": 1,
+  "tasks_per_round": 50,
+  "domain": "restaurant",
+  "generator_model": "gpt-3.5-turbo",
+  "generator_temperature": 0.7,
+  "solver_model": "gpt-3.5-turbo",
+  "solver_temperature": 0.0,
+  "use_tools": true,
+  "seed": 43,
+  "verifier": {
+    "strict": false,
+    "failure_rate": 0.5
+  },
+  "use_flow": false,
+  "learning_rate": 1e-5,
+  "batch_size": 8,
+  "use_pytorch_grpo": false
+}

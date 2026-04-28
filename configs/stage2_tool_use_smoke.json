@@ -1,0 +1,22 @@
+{
+  "run_name": "stage2_tool_use_smoke",
+  "buffer_dir": "data/buffers/stage2_tool_use_smoke",
+  "num_rounds": 2,
+  "tasks_per_round": 10,
+  "domain": "restaurant",
+  "generator_model": "gpt-3.5-turbo",
+  "generator_temperature": 0.7,
+  "solver_model": "gpt-3.5-turbo",
+  "solver_temperature": 0.0,
+  "use_tools": true,
+  "seed": 42,
+  "verifier": {
+    "strict": false,
+    "failure_rate": 0.3
+  },
+  "use_flow": false,
+  "flow_checkpoint": null,
+  "learning_rate": 1e-5,
+  "batch_size": 8,
+  "use_pytorch_grpo": false
+}

@@ -9,21 +9,24 @@ from flowcurriculum_r0.baseline.llm_api import call_openai_api
 class LLMGenerator:
     """LLM-based task generator."""
 
-    def __init__(self, model: str = "gpt-4", temperature: float = 0.7):
+    def __init__(self, model: str = "gpt-4", temperature: float = 0.7, use_tools: bool = False):
         """Initialize generator.
 
         Args:
             model: LLM model name
             temperature: Sampling temperature
+            use_tools: Whether to generate tool-use tasks
         """
         self.model = model
         self.temperature = temperature
+        self.use_tools = use_tools
 
     def generate_task(
         self,
         domain: str,
         difficulty_hint: str | None = None,
         blueprint_hint: dict[str, Any] | None = None,
+        tool_menu: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         """Generate a task using LLM.
 
@@ -31,18 +34,19 @@ class LLMGenerator:
             domain: Task domain (e.g., "restaurant", "travel")
             difficulty_hint: Optional difficulty hint
             blueprint_hint: Optional blueprint to guide generation
+            tool_menu: Available tools for the task
 
         Returns:
             Generated task with prompt and metadata
         """
         # Build prompt
-        prompt = self._build_generation_prompt(domain, difficulty_hint, blueprint_hint)
+        prompt = self._build_generation_prompt(domain, difficulty_hint, blueprint_hint, tool_menu)
 
         # Call LLM (placeholder - would use actual API)
         response = self._call_llm(prompt)
 
         # Parse response
-        task = self._parse_task_response(response)
+        task = self._parse_task_response(response, domain, tool_menu)
 
         return task
 
@@ -51,17 +55,40 @@ class LLMGenerator:
         domain: str,
         difficulty_hint: str | None,
         blueprint_hint: dict[str, Any] | None,
+        tool_menu: list[dict[str, Any]] | None,
     ) -> str:
-        """Build generation prompt."""
-        prompt = f"Generate a {domain} task"
+        """Build generation prompt with optional blueprint conditioning."""
+        if self.use_tools and tool_menu:
+            prompt = f"Generate a {domain} task that requires using the following tools:\n\n"
+            prompt += "Available tools:\n"
+            for tool in tool_menu:
+                prompt += f"- {tool['name']}: {tool['description']}\n"
+                params = tool.get('parameters', {})
+                if params:
+                    prompt += f"  Parameters: {', '.join(params.keys())}\n"
 
-        if difficulty_hint:
-            prompt += f" with {difficulty_hint} difficulty"
+            # Blueprint conditioning (soft prompt approach)
+            if blueprint_hint:
+                prompt += f"\nTask requirements:\n"
+                if "call_depth" in blueprint_hint:
+                    prompt += f"- Call depth: {blueprint_hint['call_depth']}\n"
+                if "constraint_count" in blueprint_hint:
+                    prompt += f"- Number of constraints: {blueprint_hint['constraint_count']}\n"
+                if "context_type" in blueprint_hint:
+                    prompt += f"- Complexity: {blueprint_hint['context_type']}\n"
 
-        if blueprint_hint:
-            prompt += f"\nBlueprint constraints: {blueprint_hint}"
-
-        prompt += "\n\nGenerate a task description:"
+            prompt += "\nGenerate a task that:\n"
+            prompt += "1. Clearly states what needs to be done\n"
+            prompt += "2. Requires calling 1-3 tools to complete\n"
+            prompt += "3. Has a verifiable outcome\n"
+            prompt += "\nTask description:"
+        else:
+            prompt = f"Generate a {domain} task"
+            if difficulty_hint:
+                prompt += f" with {difficulty_hint} difficulty"
+            if blueprint_hint:
+                prompt += f"\nBlueprint constraints: {blueprint_hint}"
+            prompt += "\n\nGenerate a task description:"
 
         return prompt
 
@@ -77,11 +104,12 @@ class LLMGenerator:
             temperature=self.temperature,
         )
 
-    def _parse_task_response(self, response: str) -> dict[str, Any]:
+    def _parse_task_response(self, response: str, domain: str = "restaurant", tool_menu: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         """Parse LLM response into task."""
         return {
             "task_id": f"gen_{hash(response) % 10000}",
             "prompt": response,
-            "domain": "restaurant",
+            "domain": domain,
             "source": "llm_generator",
+            "tool_menu": tool_menu or [],
         }

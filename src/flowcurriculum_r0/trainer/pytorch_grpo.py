@@ -29,6 +29,7 @@ class PyTorchGRPOTrainer:
         self.num_epochs = num_epochs
         self.model = None
         self.optimizer = None
+        self.tokenizer = None
 
     def train(
         self,
@@ -48,16 +49,16 @@ class PyTorchGRPOTrainer:
         """
         try:
             import torch
-            import torch.nn as nn
             from transformers import AutoModelForCausalLM, AutoTokenizer
-        except ImportError:
-            print("Warning: PyTorch/transformers not installed, using placeholder")
-            return self._placeholder_train(tasks, executions, output_dir)
+        except ImportError as exc:
+            raise RuntimeError("PyTorch GRPO backend requires torch and transformers") from exc
 
         # Load model
         if self.model is None:
             self.model = AutoModelForCausalLM.from_pretrained(self.model_name)
             self.tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+            if self.tokenizer.pad_token is None:
+                self.tokenizer.pad_token = self.tokenizer.eos_token
             self.optimizer = torch.optim.Adam(self.model.parameters(), lr=self.learning_rate)
 
         # Group by task
@@ -68,11 +69,13 @@ class PyTorchGRPOTrainer:
 
         # Training loop
         total_loss = 0.0
+        total_updates = 0
         for epoch in range(self.num_epochs):
-            epoch_loss = self._train_epoch(task_groups, advantages)
+            epoch_loss, epoch_updates = self._train_epoch(task_groups, advantages)
             total_loss += epoch_loss
+            total_updates += epoch_updates
 
-        avg_loss = total_loss / self.num_epochs
+        avg_loss = total_loss / self.num_epochs if self.num_epochs > 0 else 0.0
 
         # Save checkpoint
         checkpoint_path = output_dir / "solver_pytorch.pt"
@@ -82,6 +85,9 @@ class PyTorchGRPOTrainer:
             "num_tasks": len(tasks),
             "num_groups": len(task_groups),
             "avg_loss": avg_loss,
+            "loss": avg_loss,
+            "num_updates": total_updates,
+            "backend": "pytorch",
             "checkpoint_path": str(checkpoint_path),
         }
 
@@ -89,10 +95,8 @@ class PyTorchGRPOTrainer:
         self,
         task_groups: dict[str, list[dict[str, Any]]],
         advantages: dict[str, float],
-    ) -> float:
+    ) -> tuple[float, int]:
         """Train one epoch."""
-        import torch
-
         total_loss = 0.0
         num_batches = 0
 
@@ -102,20 +106,31 @@ class PyTorchGRPOTrainer:
 
             advantage = advantages.get(task_id, 0.0)
 
+            if abs(advantage) < 1e-8:
+                continue
+
             # Get first execution
             exec_data = execs[0]
             prompt = exec_data.get("prompt", "")
             output = exec_data.get("output", "")
+            if not prompt and not output:
+                continue
 
             # Tokenize
-            inputs = self.tokenizer(prompt + output, return_tensors="pt", truncation=True, max_length=512)
+            inputs = self.tokenizer(
+                prompt + "\n" + output,
+                return_tensors="pt",
+                truncation=True,
+                max_length=512,
+                padding=True,
+            )
 
             # Forward pass
             outputs = self.model(**inputs, labels=inputs["input_ids"])
             loss = outputs.loss
 
             # Weight by advantage
-            weighted_loss = loss * advantage
+            weighted_loss = loss * abs(advantage)
 
             # Backward pass
             self.optimizer.zero_grad()
@@ -125,7 +140,7 @@ class PyTorchGRPOTrainer:
             total_loss += weighted_loss.item()
             num_batches += 1
 
-        return total_loss / num_batches if num_batches > 0 else 0.0
+        return (total_loss / num_batches if num_batches > 0 else 0.0, num_batches)
 
     def _group_by_task(
         self,
@@ -165,16 +180,5 @@ class PyTorchGRPOTrainer:
         torch.save({
             "model_state_dict": self.model.state_dict(),
             "optimizer_state_dict": self.optimizer.state_dict(),
+            "model_name": self.model_name,
         }, path)
-
-    def _placeholder_train(
-        self,
-        tasks: list[dict[str, Any]],
-        executions: list[dict[str, Any]],
-        output_dir: Path,
-    ) -> dict[str, Any]:
-        """Placeholder training when PyTorch unavailable."""
-        from flowcurriculum_r0.trainer.grpo_trainer import GRPOTrainer
-
-        trainer = GRPOTrainer()
-        return trainer.train(tasks, executions, output_dir)

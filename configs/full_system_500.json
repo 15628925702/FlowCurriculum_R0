@@ -1,0 +1,26 @@
+{
+  "run_name": "full_system_500",
+  "buffer_dir": "data/buffers/full_system_500",
+  "num_rounds": 10,
+  "tasks_per_round": 50,
+  "warmup_rounds": 2,
+  "domain": "restaurant",
+  "generator_model": "Qwen2.5-VL-7B-Instruct",
+  "generator_temperature": 0.7,
+  "solver_model": "Qwen2.5-VL-7B-Instruct",
+  "solver_temperature": 0.0,
+  "use_tools": true,
+  "seed": 42,
+  "latent_dim": 16,
+  "state_dim": 64,
+  "verifier": {
+    "strict": true,
+    "failure_rate": 0.0
+  },
+  "use_flow": true,
+  "learning_rate": 1e-5,
+  "batch_size": 8,
+  "grpo_epochs": 1,
+  "grpo_model_name": "sshleifer/tiny-gpt2",
+  "use_pytorch_grpo": true
+}

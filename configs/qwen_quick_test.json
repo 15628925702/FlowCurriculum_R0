@@ -1,0 +1,19 @@
+{
+  "run_name": "qwen_quick_test",
+  "buffer_dir": "data/buffers/qwen_quick_test",
+  "num_rounds": 1,
+  "tasks_per_round": 3,
+  "warmup_rounds": 1,
+  "domain": "restaurant",
+  "generator_model": "qwen",
+  "generator_temperature": 0.7,
+  "solver_model": "qwen",
+  "solver_temperature": 0.0,
+  "use_tools": true,
+  "use_flow": false,
+  "seed": 42,
+  "verifier": {
+    "strict": false,
+    "failure_rate": 0.3
+  }
+}

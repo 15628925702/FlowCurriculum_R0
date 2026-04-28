@@ -1,0 +1,23 @@
+{
+  "run_name": "qwen_full_test",
+  "buffer_dir": "data/buffers/qwen_full_test",
+  "num_rounds": 5,
+  "tasks_per_round": 20,
+  "warmup_rounds": 2,
+  "domain": "restaurant",
+  "generator_model": "qwen",
+  "generator_temperature": 0.7,
+  "solver_model": "qwen",
+  "solver_temperature": 0.0,
+  "use_tools": true,
+  "use_flow": true,
+  "latent_dim": 128,
+  "state_dim": 64,
+  "seed": 42,
+  "verifier": {
+    "strict": false,
+    "failure_rate": 0.3
+  },
+  "learning_rate": 1e-5,
+  "batch_size": 8
+}

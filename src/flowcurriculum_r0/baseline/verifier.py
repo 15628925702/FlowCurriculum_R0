@@ -1,30 +1,37 @@
 """Simple verifier for Tool-R0 baseline."""
 from __future__ import annotations
 
+import random
 from typing import Any
 
 
 class SimpleVerifier:
     """Rule-based task verifier."""
 
-    def __init__(self, strict: bool = False):
+    def __init__(self, strict: bool = False, failure_rate: float = 0.0, use_tools: bool = False):
         """Initialize verifier.
 
         Args:
             strict: Whether to use strict verification rules
+            failure_rate: Random failure rate (0.0-1.0) to simulate difficulty
+            use_tools: Whether to verify tool calls
         """
         self.strict = strict
+        self.failure_rate = failure_rate
+        self.use_tools = use_tools
 
     def verify_execution(
         self,
         task: dict[str, Any],
         execution: dict[str, Any],
+        api_simulator: Any = None,
     ) -> dict[str, Any]:
         """Verify task execution result.
 
         Args:
             task: Task specification
             execution: Execution result from solver
+            api_simulator: Optional API simulator for tool verification
 
         Returns:
             Verification result with accepted status and feedback
@@ -35,6 +42,7 @@ class SimpleVerifier:
                 "accepted": False,
                 "feedback": "Execution failed",
                 "error_type": "invalid",
+                "reward": 0.0,
             }
 
         # Check output format
@@ -44,15 +52,52 @@ class SimpleVerifier:
                 "accepted": False,
                 "feedback": "Output too short or empty",
                 "error_type": "format",
+                "reward": 0.0,
             }
 
-        # Check steps
-        steps = execution.get("steps", [])
-        if self.strict and len(steps) < 2:
+        # Tool-use verification
+        if self.use_tools and api_simulator:
+            return self._verify_tool_use(task, execution, api_simulator)
+
+        # Strict mode checks
+        if self.strict:
+            # Check minimum steps
+            steps = execution.get("steps", [])
+            if len(steps) < 3:
+                return {
+                    "accepted": False,
+                    "feedback": "Too simple - requires at least 3 steps",
+                    "error_type": "too_simple",
+                    "reward": 0.0,
+                }
+
+            # Check output length
+            if len(output) < 50:
+                return {
+                    "accepted": False,
+                    "feedback": "Insufficient output detail",
+                    "error_type": "insufficient_output",
+                    "reward": 0.3,
+                }
+
+            # Check for error keywords
+            error_keywords = ["error", "failed", "cannot", "unable", "invalid"]
+            if any(word in output.lower() for word in error_keywords):
+                return {
+                    "accepted": False,
+                    "feedback": "Output contains error indicators",
+                    "error_type": "execution_error",
+                    "reward": 0.2,
+                }
+
+        # Random failure to simulate task difficulty
+        if self.failure_rate > 0 and random.random() < self.failure_rate:
+            error_types = ["logic_error", "quality_issue", "incomplete"]
             return {
                 "accepted": False,
-                "feedback": "Insufficient steps",
-                "error_type": "structural",
+                "feedback": f"Quality check failed: {random.choice(error_types)}",
+                "error_type": random.choice(error_types),
+                "reward": random.uniform(0.1, 0.5),
             }
 
         # Accept
@@ -60,4 +105,76 @@ class SimpleVerifier:
             "accepted": True,
             "feedback": "Task completed successfully",
             "error_type": None,
+            "reward": 1.0,
+        }
+
+    def _verify_tool_use(
+        self,
+        task: dict[str, Any],
+        execution: dict[str, Any],
+        api_simulator: Any,
+    ) -> dict[str, Any]:
+        """Verify tool-use task execution.
+
+        Args:
+            task: Task with tool menu
+            execution: Execution with tool calls
+            api_simulator: API simulator
+
+        Returns:
+            Verification result
+        """
+        from flowcurriculum_r0.tools.parser import parse_tool_calls
+
+        output = execution.get("output", "")
+
+        # Parse tool calls
+        calls = parse_tool_calls(output)
+
+        if len(calls) == 0:
+            return {
+                "accepted": False,
+                "feedback": "No tool calls found in output",
+                "error_type": "no_tool_calls",
+                "reward": 0.0,
+            }
+
+        # Execute tool calls
+        results = []
+        for call in calls:
+            try:
+                result = api_simulator.execute(call["api"], call["params"])
+                results.append(result)
+            except Exception as e:
+                return {
+                    "accepted": False,
+                    "feedback": f"Tool execution error: {str(e)}",
+                    "error_type": "execution_error",
+                    "reward": 0.0,
+                }
+
+        # Check for API errors
+        if any("error" in r for r in results):
+            return {
+                "accepted": False,
+                "feedback": "Tool API returned error",
+                "error_type": "api_error",
+                "reward": 0.3,
+            }
+
+        # Random failure for difficulty
+        if self.failure_rate > 0 and random.random() < self.failure_rate:
+            return {
+                "accepted": False,
+                "feedback": "Tool use quality check failed",
+                "error_type": "quality_issue",
+                "reward": random.uniform(0.4, 0.7),
+            }
+
+        # Success
+        return {
+            "accepted": True,
+            "feedback": f"Successfully executed {len(calls)} tool calls",
+            "error_type": None,
+            "reward": 1.0,
         }

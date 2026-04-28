@@ -14,6 +14,16 @@ class ErrorType(str, Enum):
     SEMANTIC = "semantic"
     GROUNDING = "grounding"
     INVALID = "invalid"
+    TOO_SIMPLE = "too_simple"
+    INSUFFICIENT_OUTPUT = "insufficient_output"
+    EXECUTION_ERROR = "execution_error"
+    LOGIC_ERROR = "logic_error"
+    QUALITY_ISSUE = "quality_issue"
+    INCOMPLETE = "incomplete"
+    TEST_FAILED = "test_failed"
+    EMPTY_OUTPUT = "empty_output"
+    NO_TOOL_CALLS = "no_tool_calls"
+    API_ERROR = "api_error"
 
 
 @dataclass(slots=True)
