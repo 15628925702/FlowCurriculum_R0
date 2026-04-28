@@ -1,53 +1,46 @@
 # API Integration Guide
 
-## OpenAI API Integration
+## Supported Runtime Modes
+
+The repository currently supports two practical inference paths:
+
+1. OpenAI-compatible remote API
+2. Local OpenAI-compatible vLLM service for Qwen
+
+## Local Qwen via vLLM
+
+Recommended for current experiments.
+
+### Environment
+
+```bash
+export LOCAL_MODEL_PATH=/root/models/Qwen2.5-VL-7B-Instruct
+export LOCAL_MODEL_BASE_URL=http://127.0.0.1:8000/v1
+```
+
+### Runtime behavior
+
+`LLMGenerator` and `LLMSolver` automatically call the local OpenAI-compatible endpoint when `LOCAL_MODEL_PATH` is set.
+
+## OpenAI API
 
 ### Setup
 
-1. Install OpenAI package:
 ```bash
 pip install openai
-```
-
-2. Set API key:
-```bash
 export OPENAI_API_KEY="your-api-key-here"
 ```
 
-### Usage
+If `LOCAL_MODEL_PATH` is unset and `OPENAI_API_KEY` is present, the runtime uses OpenAI API calls.
 
-The system automatically uses OpenAI API when available, falls back to placeholder otherwise.
+## Fallback behavior
 
-```python
-from flowcurriculum_r0.baseline.llm_generator import LLMGenerator
-from flowcurriculum_r0.baseline.llm_solver import LLMSolver
+If neither local model service nor OpenAI API is available, the system falls back to internal placeholder responses. That fallback is kept for tests and smoke resilience, but it should not be used for final experiment claims.
 
-# Generator
-generator = LLMGenerator(model="gpt-4", temperature=0.7)
-task = generator.generate_task(domain="restaurant")
+## Notes
 
-# Solver
-solver = LLMSolver(model="gpt-4", temperature=0.0)
-result = solver.solve_task(task["prompt"])
-```
-
-### Configuration
-
-Edit `configs/tool_r0_baseline.json`:
-
-```json
-{
-  "generator_model": "gpt-4",
-  "generator_temperature": 0.7,
-  "solver_model": "gpt-4",
-  "solver_temperature": 0.0
-}
-```
-
-### Supported Models
-
-- `gpt-4`: Most capable
-- `gpt-4-turbo`: Faster, cheaper
+- Keep local model inference and training checkpoints separate from the base model files.
+- For planned solver fine-tuning, prefer adapter/LoRA outputs rather than mutating base Qwen weights in place.
 - `gpt-3.5-turbo`: Fastest, cheapest
 
 ### Error Handling

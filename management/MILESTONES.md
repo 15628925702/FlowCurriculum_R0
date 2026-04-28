@@ -4,99 +4,65 @@
 
 状态：`已完成`
 
-完成标志：
-
-- 项目根目录建立
-- 文档体系建立
-- 总控文件存在
-
 ## M1：Phase 0 完成
 
 状态：`已完成`
 
 完成标志：
 
-- 代码仓骨架存在
+- repo 骨架稳定
 - 配置系统存在
 - schema 初版存在
-- baseline 运行入口明确
-- 单元测试通过
-- smoke 脚本可运行
+- baseline / scorer / flow 基础测试通过
 
-## M2：Phase 1 完成
+## M2：Phase 1-3 基础模块完成
 
-状态：`进行中`
+状态：`已完成`
 
 完成标志：
 
 - baseline loop 可运行
-- task buffer 可记录
-- blueprint extractor 初版可用
-- 错误分类初版可用
-- 多轮 baseline 可运行
-- buffer 可按 round/domain/error 查询
+- buffer / blueprint extractor 可用
+- scorer 数据管线和训练可运行
+- blueprint latent flow / pairing / sampler 可运行
 
-当前已完成：
+## M3：complete loop prototype 打通
 
-- 多轮 baseline
-- buffer 查询和 summary
-- schema 文档对齐
-- baseline/blueprint 模块规格
-- scorer feature/label schema
-- scorer feature/label builder
-- scorer 数据导出脚本
-- learned scorer train/eval smoke
-- scorer checkpoint 和 service 切换
-- scorer train/eval split
-- bucket gain correlation
-- flow pair schema
-- source/frontier nearest pairing
-- flow pair 导出脚本
-- flow training record schema
-- flow trainer smoke
-
-待完成：
-
-- trajectory sampler
-- flow-guided curriculum integration
-
-## M3：Phase 2 完成
-
-状态：`未开始`
+状态：`已完成`
 
 完成标志：
 
-- scorer 特征与标签管线可运行
-- scorer 初版训练完成
-- scorer 对 delayed gain 有可解释相关性
+- warm-up rounds 可运行
+- accepted blueprint 历史池可构造
+- flow-guided sampling 接入主循环
+- scorer / flow 在线更新可执行
+- local Qwen smoke 可跑通
 
-## M4：Phase 3 完成
+## M4：solver 写回闭环完成
 
-状态：`未开始`
-
-完成标志：
-
-- blueprint encoder 可用
-- source/frontier pools 可构造
-- flow 模型可训练
-- flow 采样可用
-
-## M5：Phase 4 完成
-
-状态：`未开始`
+状态：`未完成`
 
 完成标志：
 
-- flow-guided curriculum 闭环可运行
-- end-to-end 低风险版本至少多轮可跑
+- GRPO 训练结果能写回当前在线 solver
+- 训练对象与在线 solver 一致
+- 下一轮 solver 行为确实受新权重/adapter 影响
 
-## M6：Phase 5 完成
+## M5：论文级主实验完成
 
-状态：`未开始`
+状态：`未完成`
 
 完成标志：
 
-- 主实验完成
-- 消融完成
-- 课程指标完整
-- 论文主图材料具备
+- full-system / baseline / no-flow 全量实验完成
+- 关键消融齐全
+- 课程指标和图表使用真实数据更新
+
+## M6：blueprint 最终对齐
+
+状态：`未完成`
+
+完成标志：
+
+- 代码闭环、实验闭环、文档闭环三者一致
+- 对照设计文档后，无关键能力缺口

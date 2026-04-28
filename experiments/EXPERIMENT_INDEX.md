@@ -57,3 +57,6 @@
 | EXP-0043 | 2026-04-27 | tool r0 baseline | `src/flowcurriculum_r0/baseline/llm_generator.py`, `llm_solver.py`, `verifier.py` | 实现 LLM-based Tool-R0 baseline loop，3 rounds × 10 tasks，100% acceptance | `experiments/reports/EXP-0043_tool_r0_baseline.md` |
 | EXP-0044 | 2026-04-27 | llm api integration | `src/flowcurriculum_r0/baseline/llm_api.py` | 集成真实 OpenAI API，自动降级保护，acceptance rate 75% | `experiments/reports/EXP-0044_llm_api_integration.md` |
 | EXP-0045 | 2026-04-27 | flowcurriculum grpo | `src/flowcurriculum_r0/trainer/grpo_trainer.py`, `verbalizer/generator_bridge.py` | 实现完整 FlowCurriculum 循环（Generator + Solver + Verifier + GRPO），3 rounds 成功运行 | `experiments/reports/EXP-0045_flowcurriculum_grpo.md` |
+| EXP-0050 | 2026-04-28 | stage2 tool-use implementation | `src/flowcurriculum_r0/tools/`, `baseline/llm_*`, `baseline/verifier.py` | 接入 tool-use 任务与模拟 API，建立完整工具调用基础设施 | `experiments/reports/EXP-0050_stage2_tool_use_implementation.md` |
+| EXP-0051 | 2026-04-28 | mid-tier conference ready assessment | 多配置与报告 | 评估当前系统离中等会议投稿标准的距离，并整理实验缺口 | `experiments/reports/EXP-0051_mid_tier_conference_ready.md` |
+| EXP-0052 | 2026-04-28 | complete loop Qwen smoke | `configs/flowcurriculum_complete_test.json` | complete-loop 主线在本地 Qwen 服务下跑通，100 tasks 中 68 accepted | `experiments/reports/EXP-0052_complete_loop_qwen_smoke.md` |

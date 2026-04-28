@@ -4,123 +4,88 @@ Flow matching for curriculum generation in zero-data self-evolving tool agents.
 
 ## Overview
 
-FlowCurriculum-R0 implements a curriculum learning system that uses flow matching to guide task generation for training tool-using agents. The system learns to generate progressively challenging tasks that maximize learning efficiency.
+FlowCurriculum-R0 studies how to replace heuristic curriculum shaping in Tool-R0 style self-evolving agents with:
+
+- richer difficulty feedback
+- task blueprint representations
+- frontier-conditioned flow matching
+
+The current repository contains:
+
+- a full end-to-end research prototype
+- tool-use task generation and verification scaffolding
+- scorer / flow / verbalization / evaluation modules
+- experiment tracking, reports, and management docs
 
 ## Current Status
 
-- **Engineering Progress**: 60%
-- **Paper-level Progress**: 43%
-- **Tests**: 46 passing
-- **Experiments**: 30 completed (EXP-0001 to EXP-0030)
+See canonical status documents instead of legacy root-level reports:
 
-### Completed Components
-
-- ✅ Task buffer and blueprint extraction
-- ✅ Difficulty scorer (heuristic, linear, MLP)
-- ✅ Flow-guided sampling with velocity fields (linear, MLP)
-- ✅ Blueprint verbalization and execution loop
-- ✅ Curriculum evaluation and strategy comparison
-- ✅ Checkpoint metadata and compatibility protocol
-- ✅ Diversity-aware pairing and OT pairing
-- ✅ Multi-strategy comparison (baseline, frontier replay, flow-guided)
-
-### Key Results
-
-- **Curriculum Improvement**: +6.25% success rate over baseline
-- **Learning Curve**: 0.60 → 0.85 over 3 rounds
-- **Flow-Guided**: 100% success rate on verbalized tasks
-- **OT Pairing**: 98.3% improvement in large-scale diversity
+- [management/PROJECT_STATUS.md](/root/flowcurriculum-r0/management/PROJECT_STATUS.md)
+- [management/NEXT_ACTIONS.md](/root/flowcurriculum-r0/management/NEXT_ACTIONS.md)
+- [docs/PROJECT_OVERVIEW.md](/root/flowcurriculum-r0/docs/PROJECT_OVERVIEW.md)
+- [docs/ROADMAP.md](/root/flowcurriculum-r0/docs/ROADMAP.md)
+- [docs/RUN_GUIDE.md](/root/flowcurriculum-r0/docs/RUN_GUIDE.md)
 
 ## Quick Start
 
-### Installation
+### Install
 
 ```bash
 pip install -e .
 ```
 
-### Run Complete Curriculum Loop
+### Run the complete FlowCurriculum loop
 
 ```bash
-PYTHONPATH=src python scripts/run_verbalized_loop.py configs/verbalized_loop_smoke.json
+cd /root/flowcurriculum-r0
+export LOCAL_MODEL_PATH=/root/models/Qwen2.5-VL-7B-Instruct
+PYTHONPATH=src python scripts/run_flowcurriculum_complete.py
 ```
 
-### Evaluate Curriculum
+### Run the large-scale experiment entrypoint
 
 ```bash
-PYTHONPATH=src python scripts/evaluate_curriculum.py runs/verbalized_loop_smoke/buffer.jsonl
+cd /root/flowcurriculum-r0
+export LOCAL_MODEL_PATH=/root/models/Qwen2.5-VL-7B-Instruct
+PYTHONPATH=src python scripts/run_large_scale_experiment.py \
+  --config configs/full_system_500.json \
+  --output runs/full_system_500
 ```
 
-### Compare Strategies
-
-```bash
-PYTHONPATH=src python scripts/compare_curriculum_strategies.py configs/strategy_comparison_smoke.json
-```
-
-## Architecture
-
-### Core Modules
-
-- **baseline**: Synthetic task generation and solver
-- **buffer**: Task storage and querying (JSONL-based)
-- **blueprint**: Task feature extraction
-- **scorer**: Difficulty prediction (heuristic, linear, MLP)
-- **flow**: Latent flow matching and guided sampling
-- **verbalizer**: Blueprint-to-prompt conversion
-
-### Key Scripts
-
-- `run_verbalized_loop.py`: Complete verbalized curriculum loop
-- `compare_curriculum_strategies.py`: Compare curriculum strategies
-- `evaluate_curriculum.py`: Compute curriculum metrics
-- `train_mlp_scorer.py`: Train MLP difficulty scorer
-- `train_mlp_flow.py`: Train MLP velocity field
-
-## Documentation
-
-- `management/PROJECT_STATUS.md`: Current progress and verification results
-- `docs/IMPLEMENTATION_GAP_ANALYSIS.md`: Gap analysis vs. blueprint
-- `specs/modules/`: Module specifications
-- `experiments/EXPERIMENT_INDEX.md`: All experiments
-- `experiments/reports/`: Detailed experiment reports
-
-## Testing
+### Run tests
 
 ```bash
 pytest -q
 ```
 
-## Limitations
+## Documentation Map
 
-- Synthetic solver (not real Tool-R0 Generator/Solver/Verifier)
-- Small-scale smoke tests (30-40 tasks)
-- No pass@K or multi-sampling features
-- No formal benchmark or ablation studies
-
-## Next Steps
-
-1. Integrate with real Tool-R0 Generator/Solver/Verifier
-2. Scale up to larger datasets (1000+ tasks)
-3. Implement ablation studies
-4. Add pass@K and sample efficiency metrics
-5. Visualize learning curves and phase portraits
+- `docs/`: long-lived guides, overview, architecture-facing explanations
+- `management/`: status, milestones, risks, next actions, decisions
+- `experiments/reports/`: experiment-by-experiment evidence trail
+- `sessions/`: chronological handoff and session logs
+- `specs/`: module and data schema specs
 
 ## Project Structure
 
 ```text
 flowcurriculum-r0/
 ├── README.md
-├── docs/                    # Design and gap analysis
-├── management/              # Project status and planning
-├── experiments/             # Experiment reports
-├── specs/                   # Module specifications
-├── src/                     # Source code
-├── configs/                 # Configuration files
-├── scripts/                 # Executable scripts
-├── tests/                   # Unit tests
-└── runs/                    # Experiment outputs
+├── configs/
+├── docs/
+├── experiments/
+├── management/
+├── runs/
+├── scripts/
+├── sessions/
+├── specs/
+├── src/
+└── tests/
 ```
 
-## References
+## Reference
 
-See `/root/方案2/设计文档/FlowCurriculum_R0_Blueprint.pdf` for the original design document.
+Primary design source:
+
+- `/root/方案2/设计文档/FlowCurriculum_R0_Blueprint.pdf`

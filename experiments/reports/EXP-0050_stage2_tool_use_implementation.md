@@ -148,7 +148,7 @@
    - Tool accuracy vs baseline
 4. 运行 ablation experiments
 5. 写实验报告
-6. 更新 COMPLETION_REPORT.md
+6. 更新 canonical 状态文档（`management/PROJECT_STATUS.md`）
 
 ## 技术细节
 
