@@ -73,7 +73,8 @@ class ConditionalFlowModel(nn.Module):
         self,
         z_0: torch.Tensor,
         h_t: torch.Tensor,
-        num_steps: int = 10
+        num_steps: int = 10,
+        target_time: float = 1.0,
     ) -> torch.Tensor:
         """
         Sample from flow by integrating from z_0 to z_1.
@@ -82,12 +83,18 @@ class ConditionalFlowModel(nn.Module):
             z_0: Starting point (source) [batch, latent_dim]
             h_t: Solver state summary [batch, state_dim]
             num_steps: Number of integration steps
+            target_time: Integration horizon in [0, 1]
 
         Returns:
             Final point z_1 (frontier) [batch, latent_dim]
         """
+        target_time = max(0.0, min(1.0, float(target_time)))
+        if target_time == 0.0:
+            return z_0
+
         z = z_0
-        dt = 1.0 / num_steps
+        num_steps = max(1, num_steps)
+        dt = target_time / num_steps
 
         for step in range(num_steps):
             u = torch.tensor([step * dt], device=z.device)

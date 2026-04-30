@@ -22,6 +22,9 @@ data/cache/*
 !data/buffers/.gitkeep
 !data/cache/.gitkeep
 
+# Logs
+logs/
+
 # Local files
 .env
 .DS_Store

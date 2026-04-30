@@ -29,35 +29,97 @@ See canonical status documents instead of legacy root-level reports:
 
 ## Quick Start
 
-### Install
+### 1. Install
 
 ```bash
+cd /root/flowcurriculum-r0
 pip install -e .
 ```
 
-### Run the complete FlowCurriculum loop
+### 2. Start Qwen Service (Required)
 
 ```bash
-cd /root/flowcurriculum-r0
-export LOCAL_MODEL_PATH=/root/models/Qwen2.5-VL-7B-Instruct
-PYTHONPATH=src python scripts/run_flowcurriculum_complete.py
+# Start vLLM service with LoRA support
+/tmp/start_qwen_service.sh
+
+# Or manually:
+nohup python -m vllm.entrypoints.openai.api_server \
+    --model /root/models/Qwen2.5-VL-7B-Instruct \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --gpu-memory-utilization 0.9 \
+    --max-model-len 4096 \
+    --enable-lora \
+    --max-lora-rank 64 \
+    > /tmp/qwen_service.log 2>&1 &
+
+# Verify service is running
+curl http://localhost:8000/v1/models
 ```
 
-### Run the large-scale experiment entrypoint
+### 3. Run Experiments
+
+#### Quick Smoke Test (5 minutes)
 
 ```bash
-cd /root/flowcurriculum-r0
-export LOCAL_MODEL_PATH=/root/models/Qwen2.5-VL-7B-Instruct
-PYTHONPATH=src python scripts/run_large_scale_experiment.py \
-  --config configs/full_system_500.json \
-  --output runs/full_system_500
+python scripts/run_flowcurriculum_complete.py \
+    --config configs/writeback_test.json
 ```
 
-### Run tests
+#### Full-Scale Experiments (4-6 hours each)
+
+```bash
+# Baseline: no flow, no curriculum
+python scripts/run_flowcurriculum_complete.py \
+    --config configs/baseline_500.json \
+    > logs/baseline_500.log 2>&1
+
+# No Flow: curriculum without flow matching
+python scripts/run_flowcurriculum_complete.py \
+    --config configs/no_flow_500.json \
+    > logs/no_flow_500.log 2>&1
+
+# Full System: complete FlowCurriculum
+python scripts/run_flowcurriculum_complete.py \
+    --config configs/full_system_500.json \
+    > logs/full_system_500.log 2>&1
+```
+
+### 4. Check Results
+
+```bash
+# View experiment results
+cat runs/baseline_500/experiment_results.json
+cat runs/no_flow_500/experiment_results.json
+cat runs/full_system_500/experiment_results.json
+
+# Compare acceptance rates
+jq '.acceptance_rate' runs/*/experiment_results.json
+```
+
+### 5. Run Tests
 
 ```bash
 pytest -q
 ```
+
+## Key Features
+
+✅ **Complete Training Loop**
+- Task generation with tool-use scenarios
+- Solver execution with LoRA adapter
+- GRPO training with group-relative advantages
+- Adapter writeback for continuous improvement
+
+✅ **Flow-Guided Curriculum**
+- Blueprint encoding in latent space
+- Frontier-conditioned flow matching
+- Adaptive task difficulty progression
+
+✅ **Tool-Use Support**
+- Restaurant booking API simulation
+- Tool call parsing and validation
+- Oracle-based verification
 
 ## Documentation Map
 

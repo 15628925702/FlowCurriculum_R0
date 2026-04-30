@@ -13,7 +13,15 @@ from flowcurriculum_r0.baseline.flowcurriculum_complete import run_flowcurriculu
 
 def main():
     """Run complete FlowCurriculum-R0."""
-    config_path = root / "configs" / "flowcurriculum_complete_test.json"
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=str, default=None)
+    args = parser.parse_args()
+
+    if args.config:
+        config_path = Path(args.config) if Path(args.config).is_absolute() else root / args.config
+    else:
+        config_path = root / "configs" / "flowcurriculum_complete_test.json"
 
     print(f"Loading config from {config_path}")
     with open(config_path) as f:

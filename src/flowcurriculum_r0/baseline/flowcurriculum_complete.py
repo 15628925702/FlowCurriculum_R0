@@ -111,6 +111,9 @@ def run_flowcurriculum_complete(
     tasks_per_round = int(config.get("tasks_per_round", 50))
     warmup_rounds = int(config.get("warmup_rounds", 2))
     flow_batch_limit = int(config.get("flow_batch_limit", 32))
+    flow_sampling_steps = int(config.get("flow_sampling_steps", 10))
+    min_curriculum_strength = float(config.get("min_curriculum_strength", 0.25))
+    max_curriculum_strength = float(config.get("max_curriculum_strength", 0.85))
     enable_repair = bool(config.get("enable_repair", True))
     enable_dedup = bool(config.get("enable_dedup", True))
     run_name = str(config.get("run_name", "flowcurriculum_complete"))
@@ -119,6 +122,7 @@ def run_flowcurriculum_complete(
     all_task_records: list[TaskRecord] = []
     all_execution_records: list[TaskExecutionRecord] = []
     accepted_entries: list[dict[str, Any]] = []
+    all_entries: list[dict[str, Any]] = []  # all tasks with pass@k scores
     accepted_entries_by_round: dict[int, list[dict[str, Any]]] = defaultdict(list)
 
     round_metrics: list[dict[str, Any]] = []
@@ -127,7 +131,7 @@ def run_flowcurriculum_complete(
         print(f"\n=== Round {round_id}/{num_rounds} ===")
         solver_state = _compute_solver_state(all_execution_records, state_dim).to(device)
 
-        if round_id <= warmup_rounds or not use_flow or not accepted_entries:
+        if round_id <= warmup_rounds or not use_flow or not all_entries:
             print("  [Warm-up] Running original Tool-R0...")
             round_tasks, round_exec_groups = _generate_round_tasks(
                 generator=generator,
@@ -141,14 +145,22 @@ def run_flowcurriculum_complete(
                 flow_sampler=flow_sampler,
                 solver_state=solver_state,
                 source_latents=None,
+                flow_target_time=0.0,
+                flow_sampling_steps=flow_sampling_steps,
                 enable_repair=enable_repair,
                 enable_dedup=enable_dedup,
             )
-            flow_metrics = {"flow_pairs": 0, "flow_loss": 0.0, "source_pool": 0, "frontier_pool": 0}
+            flow_metrics = {
+                "flow_pairs": 0,
+                "flow_loss": 0.0,
+                "source_pool": 0,
+                "frontier_pool": 0,
+                "curriculum_strength": 0.0,
+            }
         else:
             print("  [FlowCurriculum] Using flow-guided curriculum...")
             flow_context = _prepare_flow_context(
-                accepted_entries=accepted_entries,
+                all_entries=all_entries,
                 solver_state=solver_state,
                 device=device,
                 encoder=encoder,
@@ -159,6 +171,14 @@ def run_flowcurriculum_complete(
                 flow_optimizer=flow_optimizer,
                 pool_manager=pool_manager,
                 batch_limit=flow_batch_limit,
+            )
+            curriculum_strength = _compute_curriculum_strength(
+                solver_state=solver_state,
+                current_round_id=round_id,
+                total_rounds=num_rounds,
+                warmup_rounds=warmup_rounds,
+                min_strength=min_curriculum_strength,
+                max_strength=max_curriculum_strength,
             )
             round_tasks, round_exec_groups = _generate_round_tasks(
                 generator=generator,
@@ -172,10 +192,13 @@ def run_flowcurriculum_complete(
                 flow_sampler=flow_sampler,
                 solver_state=solver_state,
                 source_latents=flow_context["source_latents"],
+                flow_target_time=curriculum_strength,
+                flow_sampling_steps=flow_sampling_steps,
                 enable_repair=enable_repair,
                 enable_dedup=enable_dedup,
             )
             flow_metrics = flow_context["metrics"]
+            flow_metrics["curriculum_strength"] = curriculum_strength
 
         round_task_records = []
         round_execution_records = []
@@ -209,6 +232,18 @@ def run_flowcurriculum_complete(
                 accepted_entries_by_round[round_id].append(entry)
                 newly_accepted.append(entry)
 
+            # Track all tasks with pass@k for pool construction
+            passk = sum(1 for e in execution_group if float(e.get("reward", 0.0)) >= 1.0) / len(execution_group)
+            blueprint = extract_blueprint(task_record)
+            all_entries.append({
+                "task": task_record,
+                "execution": execution_record,
+                "blueprint": blueprint,
+                "verified": execution_record.reward >= 1.0,
+                "passk": passk,
+                "round_id": round_id,
+            })
+
         if round_task_records:
             buffer.append_tasks(round_task_records)
             buffer.append_executions(round_execution_records)
@@ -220,11 +255,27 @@ def run_flowcurriculum_complete(
         if round_id > 1:
             print("  Training Solver with GRPO...")
             print(f"    DEBUG: all_task_records={len(all_task_records)}, all_execution_records={len(all_execution_records)}")
+
+            # Clear GPU memory before training
+            import gc
+            if hasattr(generator, 'model') and generator.model is not None:
+                del generator.model
+                generator.model = None
+            if hasattr(solver, 'model') and solver.model is not None:
+                del solver.model
+                solver.model = None
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            print("    Cleared GPU memory before training")
+
             train_metrics = grpo_trainer.train(
                 [task.to_dict() for task in all_task_records],
                 [execution.to_dict() for execution in all_execution_records],
                 checkpoint_dir,
             )
+
+            # Models will be reloaded automatically on next use
             adapter_path = train_metrics.get("adapter_path")
             if adapter_path:
                 solver.reload_adapter(adapter_path)
@@ -289,6 +340,8 @@ def _generate_round_tasks(
     flow_sampler: FlowCurriculumSampler,
     solver_state: torch.Tensor,
     source_latents: torch.Tensor | None,
+    flow_target_time: float,
+    flow_sampling_steps: int,
     enable_repair: bool,
     enable_dedup: bool,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
@@ -306,7 +359,12 @@ def _generate_round_tasks(
     for index in range(tasks_per_round):
         blueprint = None
         if use_flow:
-            blueprint = flow_sampler.sample_blueprint(solver_state, source_latents)
+            blueprint = flow_sampler.sample_blueprint(
+                solver_state,
+                source_latents,
+                target_time=flow_target_time,
+                num_steps=flow_sampling_steps,
+            )
 
         task = generator.generate_task(
             domain=config.get("domain", "restaurant"),
@@ -395,7 +453,7 @@ def _repair_execution(
 
 def _prepare_flow_context(
     *,
-    accepted_entries: list[dict[str, Any]],
+    all_entries: list[dict[str, Any]],
     solver_state: torch.Tensor,
     device: torch.device,
     encoder: BlueprintEncoder,
@@ -407,60 +465,72 @@ def _prepare_flow_context(
     pool_manager: CurriculumPoolManager,
     batch_limit: int,
 ) -> dict[str, Any]:
-    blueprints = [entry["blueprint"] for entry in accepted_entries]
+    blueprints = [entry["blueprint"] for entry in all_entries]
     blueprint_dicts = [_blueprint_to_dict(blueprint) for blueprint in blueprints]
     encoded = encoder.batch_encode(blueprints)
     latents = torch.tensor(encoded, dtype=torch.float32, device=device)
     flow_sampler.set_reference_blueprints(blueprint_dicts, latents.detach())
-    scores = scorer(latents, solver_state).squeeze(-1)
+
+    # Use pass@k as difficulty signal: low pass@k = frontier (hard), high pass@k = source (easy)
+    # Invert so that high score = high difficulty = frontier
+    passk_scores = torch.tensor(
+        [1.0 - entry["passk"] for entry in all_entries], dtype=torch.float32
+    )
+
+    # Train scorer to predict difficulty from latents
+    scorer.train()
+    scorer_optimizer.zero_grad()
+    scorer_losses = []
+    for i, entry in enumerate(all_entries):
+        z = latents[i].unsqueeze(0)
+        pred = scorer(z, solver_state.unsqueeze(0)).squeeze()
+        target = passk_scores[i].to(device)
+        scorer_losses.append((pred - target) ** 2)
+    if scorer_losses:
+        scorer_loss_val = torch.stack(scorer_losses).mean()
+        scorer_loss_val.backward()
+        scorer_optimizer.step()
+        scorer_loss_float = float(scorer_loss_val.detach().cpu())
+    else:
+        scorer_loss_float = 0.0
+
     source_latents, frontier_latents, _, _ = pool_manager.build_pools(
         [
             {
-                "verified": True,
+                "verified": entry["verified"],
                 "domain": entry["blueprint"].domain,
                 "call_depth": entry["blueprint"].call_depth,
             }
-            for entry in accepted_entries
+            for entry in all_entries
         ],
         latents.detach().cpu(),
-        scores.detach().cpu(),
+        passk_scores,
     )
 
     source_latents = source_latents.to(device)
     frontier_latents = frontier_latents.to(device)
     pairs = pool_manager.ot_pairing(source_latents.detach().cpu(), frontier_latents.detach().cpu(), method="hungarian")
     flow_loss = 0.0
-    scorer_loss = 0.0
     if pairs:
         flow_model.train()
-        scorer.train()
         selected_pairs = pairs[:batch_limit]
         flow_optimizer.zero_grad()
-        scorer_optimizer.zero_grad()
         losses = []
-        ranking_losses = []
         for src_idx, fr_idx in selected_pairs:
             z_0 = source_latents[src_idx].unsqueeze(0)
             z_1 = frontier_latents[fr_idx].unsqueeze(0)
             losses.append(flow_model.compute_cfm_loss(z_0, z_1, solver_state.unsqueeze(0)))
-            score_src = scorer(z_0, solver_state.unsqueeze(0))
-            score_fr = scorer(z_1, solver_state.unsqueeze(0))
-            ranking_losses.append(torch.relu(0.1 - (score_fr - score_src)).mean())
         total_flow_loss = torch.stack(losses).mean()
-        total_scorer_loss = torch.stack(ranking_losses).mean()
-        total_loss = total_flow_loss + total_scorer_loss
-        total_loss.backward()
+        total_flow_loss.backward()
         flow_optimizer.step()
-        scorer_optimizer.step()
         flow_loss = float(total_flow_loss.detach().cpu())
-        scorer_loss = float(total_scorer_loss.detach().cpu())
 
     return {
         "source_latents": source_latents if len(source_latents) > 0 else None,
         "metrics": {
             "flow_pairs": len(pairs),
             "flow_loss": flow_loss,
-            "scorer_loss": scorer_loss,
+            "scorer_loss": scorer_loss_float,
             "source_pool": int(source_latents.size(0)),
             "frontier_pool": int(frontier_latents.size(0)),
         },
@@ -562,6 +632,31 @@ def _compute_solver_state(
     for index, key in enumerate(sorted(error_histogram)[: max(0, state_dim - 3)]):
         state[3 + index] = error_histogram[key] / len(recent)
     return state
+
+
+def _compute_curriculum_strength(
+    *,
+    solver_state: torch.Tensor,
+    current_round_id: int,
+    total_rounds: int,
+    warmup_rounds: int,
+    min_strength: float,
+    max_strength: float,
+) -> float:
+    min_strength = max(0.0, min(1.0, min_strength))
+    max_strength = max(min_strength, min(1.0, max_strength))
+
+    if total_rounds <= warmup_rounds:
+        progress = 1.0
+    else:
+        progress = (current_round_id - warmup_rounds - 1) / max(1, total_rounds - warmup_rounds - 1)
+    progress = max(0.0, min(1.0, progress))
+
+    competence = float(solver_state[0].item()) if solver_state.numel() > 0 else 0.0
+    competence = max(0.0, min(1.0, competence))
+
+    blended = 0.5 * progress + 0.5 * competence
+    return min_strength + (max_strength - min_strength) * blended
 
 
 def _blueprint_to_dict(blueprint: Any) -> dict[str, Any]:

@@ -1,18 +1,37 @@
 # 项目状态
 
-最后更新时间：2026-04-29 00:30
+最后更新时间：2026-04-29 20:00
 
 ## 当前总状态
 
-状态：`核心技术障碍已突破，GRPO 训练闭环完成，准备全量实验`
+状态：`三组 500-task 实验已跑完，但发现核心 bug 导致结果无效；bug 已修复，需重跑`
 
 ## 当前阶段
 
-阶段：`Phase 5：核心代码完成，训练闭环验证通过，准备全量实验`
+阶段：`Phase 5：实验调试阶段 — 修复 scorer/pool bug，验证 quick smoke 通过，待重跑全量`
 
-## 本轮会话总结（2026-04-29 00:30）
+## 本轮会话总结（2026-04-29）
 
-### 已完成的关键改进
+### 本轮发现的 bug 及修复（2026-04-29）
+
+1. **500-task 实验配置缺失关键参数** ✅ 已修复
+   - `solver_sample_temperature` 为 0.3（应为 1.2）→ 样本多样性不足，GRPO 无训练信号
+   - `failure_rate` 为 0.0（应为 0.3）→ 所有任务全过，无难度区分
+   - 三个 500-task 配置均已修复
+
+2. **scorer/pool 核心 bug** ✅ 已修复
+   - `accepted_entries` 只收录 reward=1.0 的任务 → pool 里全是成功任务，pass@k 全为 1.0
+   - scorer ranking loss `relu(0.1 - (score_fr - score_src))` 永远卡在 0.1，从未学习
+   - **修复**：引入 `all_entries`（含所有任务），用 `1 - pass@k` 作为真实难度信号
+   - **修复**：scorer 用 MSE 对 pass@k 监督训练，pool 分割基于 pass@k 而非 scorer 输出
+   - **验证**：quick_full_system（3轮×10任务）scorer_loss 从 0.1 变为 0.096→0.208，flow_pairs 正常
+
+3. **500-task 实验结果（无效，已作废）**
+   - baseline_500: 67.8%，no_flow_500: 69.0%，full_system_500: 64.6%
+   - full_system 反而最差，原因正是上述 bug
+   - 这批结果不可用于论文
+
+### 已完成的关键改进（历史）
 
 1. **实验区分度修复** ✅
    - Verifier 从 gold_calls 构建 oracle_spec

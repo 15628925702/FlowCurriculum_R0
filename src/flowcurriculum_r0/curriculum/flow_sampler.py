@@ -49,7 +49,8 @@ class FlowCurriculumSampler:
         self,
         h_t: torch.Tensor,
         source_latents: Optional[torch.Tensor] = None,
-        num_steps: int = 10
+        num_steps: int = 10,
+        target_time: float = 1.0,
     ) -> torch.Tensor:
         """
         Sample frontier blueprint latent z̃ ~ v_θ(· | h_t).
@@ -58,6 +59,7 @@ class FlowCurriculumSampler:
             h_t: Solver state summary [state_dim]
             source_latents: Optional source latents to start from [N, latent_dim]
             num_steps: Number of flow integration steps
+            target_time: Integration horizon in [0, 1]
 
         Returns:
             Sampled frontier latent [latent_dim]
@@ -71,7 +73,12 @@ class FlowCurriculumSampler:
             z_0 = source_latents[idx]
 
         # Integrate flow from source to frontier
-        z_1 = self.flow_model.sample_trajectory(z_0, h_t.unsqueeze(0), num_steps)
+        z_1 = self.flow_model.sample_trajectory(
+            z_0,
+            h_t.unsqueeze(0),
+            num_steps=num_steps,
+            target_time=target_time,
+        )
 
         return z_1.squeeze(0)
 
@@ -121,7 +128,9 @@ class FlowCurriculumSampler:
     def sample_blueprint(
         self,
         h_t: torch.Tensor,
-        source_latents: Optional[torch.Tensor] = None
+        source_latents: Optional[torch.Tensor] = None,
+        target_time: float = 1.0,
+        num_steps: int = 10,
     ) -> Dict[str, Any]:
         """
         Sample a frontier blueprint for task generation.
@@ -129,9 +138,16 @@ class FlowCurriculumSampler:
         Args:
             h_t: Solver state summary
             source_latents: Optional source latents
+            target_time: Integration horizon in [0, 1]
+            num_steps: Number of flow integration steps
 
         Returns:
             Blueprint dictionary
         """
-        z = self.sample_frontier_latent(h_t, source_latents)
+        z = self.sample_frontier_latent(
+            h_t,
+            source_latents,
+            num_steps=num_steps,
+            target_time=target_time,
+        )
         return self.latent_to_blueprint(z)
